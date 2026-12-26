@@ -8,7 +8,7 @@ Sin compilación ni dependencias en producción: HTML, CSS y JavaScript servidos
 
 | Vista | Para qué |
 |---|---|
-| **Inicio** | Carga del día, contadores por estado, a quién toca reclamar y las 3 tareas imprescindibles. |
+| **Inicio** | Solo información: contadores por estado, lo de hoy ordenado por hora y a quién toca reclamar. Tocar abre el detalle. |
 | **Planificar** (escritorio) | Semana completa, riesgos, listas automáticas y reequilibrio de carga. |
 | **Flujo** | Tablero Pendiente · En curso · En espera · Hecho, con arrastrar y soltar. También como lista. |
 | **En espera** | Qué depende de un cliente, técnico, proveedor o compañero, desde cuándo y cuándo reclamar. |
@@ -18,7 +18,7 @@ Sin compilación ni dependencias en producción: HTML, CSS y JavaScript servidos
 
 **Captura rápida**: `Confirmar visita INC0012345 mañana 10:00 20m #rutas alta`. El nº de ticket se conserva en el título; fecha, hora, duración, área y prioridad se interpretan.
 
-**Atajos**: `N` nueva · `/` buscar · `A` ahora · `T` tengo tiempo · `F` flujo · `E` en espera · `Ctrl+K` órdenes.
+**Atajos**: `N` nueva · `/` buscar · `A` ahora · `T` inicio · `F` flujo · `E` en espera · `Ctrl+K` órdenes.
 
 ## Datos
 

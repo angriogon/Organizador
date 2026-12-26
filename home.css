@@ -1,0 +1,57 @@
+/* Organizador · Inicio */
+.home-panel{padding:26px 28px 22px;border-radius:24px;background:var(--surface-solid);box-shadow:var(--shadow-soft)}
+.home-stats{display:grid;grid-template-columns:repeat(4,1fr);margin:0 -14px;padding-bottom:20px;border-bottom:0}
+.home-cols{border-top:1px solid var(--line)}
+.home-stat{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:60px;padding:6px 14px;border:0;border-radius:12px;background:none;color:var(--text);text-align:left}
+.home-stat strong{font-size:28px;font-weight:700;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.home-stat span{color:var(--muted);font-size:13px;font-weight:600}
+.home-stat.alert strong{color:var(--a-red)}
+.home-cols{display:grid;gap:26px 44px;padding-top:22px}
+.home-cols.has-follow-ups{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+.home-section{min-width:0}
+.home-section[hidden]{display:none}
+.home-section header{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px}
+.home-section h2{margin:0;font-size:15px;font-weight:700;letter-spacing:-.01em}
+.home-section header span{color:var(--muted);font-size:13px}
+.home-item{display:flex;align-items:center;gap:11px;width:calc(100% + 20px);min-height:48px;margin:0 -10px;padding:7px 10px;border:0;border-radius:11px;background:none;color:var(--text);font-size:14.5px;text-align:left}
+.home-item .area-dot{width:7px;height:7px}
+.home-time{flex:0 0 42px;color:var(--muted);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.home-title{flex:1;min-width:0;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.home-title em{display:block;margin-top:1px;color:var(--muted);font-size:12.5px;font-style:normal;font-weight:500}
+.home-item small{flex:none;color:var(--muted);font-size:12.5px;font-weight:600}
+.home-item small.alert{color:var(--a-red)}
+.home-item small.warn{color:var(--a-amber)}
+.home-follow{align-items:flex-start}
+.home-follow .area-dot{margin-top:7px}
+.home-empty{margin:0;padding:12px 0;color:var(--muted);font-size:14.5px}
+.home-more{min-height:44px;padding:0;border:0;background:none;color:var(--muted);font-size:13px;font-weight:600}
+@media(hover:hover){.home-stat:hover,button.home-item:hover{background:rgba(120,135,150,.08)}.home-more:hover{color:var(--text)}}
+:root[data-appearance="dark"] .home-panel{background:#181c20;box-shadow:inset 0 0 0 1px #2a3036}
+:root[data-appearance="dark"] :is(.home-stat,.home-item,.home-section h2){color:#eef1f3}
+:root[data-appearance="dark"] :is(.home-stat span,.home-section header span,.home-time,.home-title em,.home-item small:not(.alert,.warn),.home-empty,.home-more){color:#a7b0b9}
+:root[data-appearance="dark"] .home-stat.alert strong{color:var(--a-red)}
+:root[data-appearance="dark"] .home-cols{border-color:#2a3036}
+
+@media(max-width:760px){
+  .home-panel{padding:16px 18px 12px;border-radius:22px}
+  .home-stats{margin:0 -8px;padding-bottom:12px}
+  .home-stat{padding:6px 8px}
+  .home-stat strong{font-size:25px}
+  .home-stat span{font-size:12px}
+  .home-cols,.home-cols.has-follow-ups{grid-template-columns:minmax(0,1fr);gap:18px;padding-top:16px}
+  /* En Inicio la cabecera es la fecha y el saludo; en iPhone la fecha estaba oculta. */
+  body[data-route="home"] .topbar-copy .eyebrow{display:block;font-size:12px;letter-spacing:0;text-transform:none;font-weight:600}
+  body[data-route="home"] .topbar-copy .eyebrow::first-letter{text-transform:uppercase}
+  body[data-route="home"] .topbar-copy h1{font-size:23px}
+  .nav-item{font-size:11px}
+}
+
+/* iOS con barra de estado translúcida: la zona útil que declara termina antes que la
+   pantalla y todo lo fijo abajo queda flotando. --ios-gap es ese desfase, medido en
+   platform.js; vale 0 donde no ocurre. */
+@media(max-width:760px){
+  .side-nav{bottom:calc(-1*var(--ios-gap,0px))}
+  .fab-wrap{bottom:calc(var(--nav-h) + var(--safe-bottom) + 14px - var(--ios-gap,0px))}
+  .toast,.undo-bar{bottom:calc(var(--nav-h) + var(--safe-bottom) + 76px - var(--ios-gap,0px))!important}
+  .modal-layer,.now-mode{bottom:calc(-1*var(--ios-gap,0px))}
+}

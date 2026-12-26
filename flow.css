@@ -37,17 +37,17 @@
 .board-empty{margin:0;padding:18px 6px;color:var(--muted);font-size:12px;text-align:center}
 [data-board-status="done"] .board-card-title{font-weight:600;color:var(--muted)}
 
-.flow-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0 4px}
-.flow-stat{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-height:52px;padding:8px 12px;border:1px solid var(--line);border-radius:14px;background:transparent;color:var(--text);text-align:left}
-.flow-stat strong{font-size:19px;line-height:1.15;font-variant-numeric:tabular-nums}
-.flow-stat span{color:var(--muted);font-size:11.5px;font-weight:650}
-.flow-stat.alert strong,.flow-stat.alert span{color:var(--a-red)}
-.flow-stat:hover,.area-chip:not(.selected):hover{border-color:var(--line-strong);background:rgba(120,135,150,.07)}
-.follow-up-block{margin-top:14px;padding:12px;border-radius:16px;background:color-mix(in srgb,var(--a-amber) 10%,transparent)}
-.follow-up-block[hidden]{display:none}
-.follow-up-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
-.follow-up-head h3{margin:0;font-size:14px}
-.text-btn{border:0;background:none;color:var(--muted);font-size:12px;font-weight:700;min-height:32px;text-decoration:underline;text-underline-offset:3px}
+
+
+
+
+
+.area-chip:not(.selected):hover{border-color:var(--line-strong);background:rgba(120,135,150,.07)}
+
+
+
+
+
 .nav-count{margin-left:auto;min-width:20px;padding:2px 6px;border-radius:999px;background:var(--a-amber);color:#fff;font-size:11px;font-style:normal;font-weight:800;text-align:center}
 :root[data-appearance="dark"] .nav-count{color:#20160a}
 .nav-count[hidden]{display:none}
@@ -79,15 +79,15 @@
 .area-edit-row .icon-btn:disabled{opacity:.3}
 .area-color{width:40px;height:40px;flex:none;border:0;background:radial-gradient(circle,var(--area) 0 9px,transparent 10px)}
 
-:root[data-appearance="dark"] .area-chip,:root[data-appearance="dark"] .flow-stat,:root[data-appearance="dark"] .status-chips button,:root[data-appearance="dark"] .board-card,:root[data-appearance="dark"] .waiting-row,:root[data-appearance="dark"] .area-edit-row input{border-color:#30373e;color:#eef1f3}
+:root[data-appearance="dark"] .area-chip,:root[data-appearance="dark"] .status-chips button,:root[data-appearance="dark"] .board-card,:root[data-appearance="dark"] .waiting-row,:root[data-appearance="dark"] .area-edit-row input{border-color:#30373e;color:#eef1f3}
 :root[data-appearance="dark"] .area-chip:not(.selected){color:#a7b0b9}
 :root[data-appearance="dark"] .area-chip.selected{background:#e9edf2;border-color:#e9edf2;color:#20262c}
 :root[data-appearance="dark"] .status-chips button.selected{border-color:#eef1f3;box-shadow:inset 0 0 0 1px #eef1f3}
 :root[data-appearance="dark"] .board-column{background:#14181c}
 :root[data-appearance="dark"] :is(.board-card,.waiting-row,.area-edit-row input){background:#1d2227}
-:root[data-appearance="dark"] :is(.board-card-title,.waiting-main,.sensitive-warning,.follow-up-head h3,.waiting-group h3){color:#eef1f3}
-:root[data-appearance="dark"] :is(.board-card-wait,.board-empty,.waiting-main span,.board-card-top small,.flow-stat span,.board-column>header em,[data-board-status="done"] .board-card-title,.text-btn){color:#a7b0b9}
-:root[data-appearance="dark"] .flow-stat.alert :is(strong,span){color:var(--a-red)}
+
+
+
 :root[data-appearance="dark"] .waiting-row.due .waiting-main small{color:var(--a-amber)}
 
 @media(max-width:1100px){
@@ -99,9 +99,9 @@
   .board-column{scroll-snap-align:start;min-height:300px}
   .waiting-row{flex-direction:column;align-items:stretch}
   .waiting-actions button{flex:1;min-height:44px}
-  .flow-strip{gap:6px}
-  .flow-stat{padding:7px 9px}
-  .flow-stat span{font-size:10.5px}
+
+
+
   .status-chips{grid-template-columns:repeat(2,1fr)}
   .side-nav .nav-item{position:relative}
   .nav-count{position:absolute;top:4px;left:calc(50% + 6px);margin:0}
@@ -110,5 +110,5 @@
 /* Ajustes: la página de detalle ocupa todo el ancho aunque el formulario sea una rejilla. */
 .settings-organized>.settings-detail{grid-column:1/-1}
 @media(min-width:900px){.area-chips{flex-wrap:wrap;overflow:visible}.flow-toolbar{align-items:flex-start}}
-:root[data-appearance="dark"] .start-btn{color:#20262c}
-:root[data-appearance="dark"] .tired-btn,:root[data-appearance="dark"] .tight-btn,:root[data-appearance="dark"] .day-profile-pill{background:#23292f;color:#b4bdc5}
+
+

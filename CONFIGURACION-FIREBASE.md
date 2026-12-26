@@ -199,7 +199,7 @@ Cada tarea es un documento independiente. Esto permite que completar una tarea e
 index.html
 app.js
 styles.css
-flow.css, core.js, model.js, privacy.js, parser.js, sync-core.js, sync.js, flow-ui.js, platform.js
+flow.css, core.js, model.js, privacy.js, parser.js, sync-core.js, sync.js, flow-ui.js, home.js, home.css, platform.js
 vendor/
 config.js
 sw.js

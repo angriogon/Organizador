@@ -1,6 +1,6 @@
 {
   "name": "organizador-trabajo",
-  "version": "7.1.2",
+  "version": "7.2.0",
   "private": true,
   "description": "PWA para controlar el flujo de trabajo: tareas, estados y seguimientos.",
   "scripts": {

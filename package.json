@@ -1,0 +1,15 @@
+{
+  "name": "organizador-trabajo",
+  "version": "7.0.0",
+  "private": true,
+  "description": "PWA para controlar el flujo de trabajo: tareas, estados y seguimientos.",
+  "scripts": {
+    "start": "python3 -m http.server 8080",
+    "test": "node --test tests/unit.test.js tests/release.test.js",
+    "test:app": "node --test tests/app.test.js",
+    "test:sync": "firebase emulators:exec --project demo-org --only auth,firestore \"node tests/sync.emulator.js\""
+  },
+  "devDependencies": {
+    "playwright": "^1.56.0"
+  }
+}

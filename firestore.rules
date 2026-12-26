@@ -2,12 +2,39 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Cada usuario solo puede leer y escribir dentro de su propio espacio.
-    match /users/{userId}/{document=**} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId;
+      // Más estricto: sustituye la línea anterior por esta con tu UID
+      // (Firebase Console → Authentication → Users) y nadie más podrá usar la base:
+      // return request.auth != null && request.auth.uid == userId && userId == 'TU_UID';
+    }
+    function optionalText(data, key, max) {
+      return !(key in data) || (data[key] is string && data[key].size() <= max);
+    }
+    function validTask(data) {
+      return data.keys().size() <= 60
+        && data.title is string && data.title.size() > 0 && data.title.size() <= 200
+        && optionalText(data, 'project', 60)
+        && optionalText(data, 'outcome', 80)
+        && optionalText(data, 'waitingFor', 80)
+        && (!('history' in data) || (data.history is list && data.history.size() <= 20))
+        && (!('subtasks' in data) || (data.subtasks is list && data.subtasks.size() <= 20));
     }
 
-    // Todo lo demás queda bloqueado por defecto.
+    match /users/{userId}/tasks/{taskId} {
+      allow read, delete: if isOwner(userId);
+      allow create, update: if isOwner(userId) && taskId.size() <= 80 && validTask(request.resource.data);
+    }
+    match /users/{userId}/meta/main {
+      allow read, delete: if isOwner(userId);
+      allow create, update: if isOwner(userId)
+        && request.resource.data.settings is map
+        && request.resource.data.externalEvents is list
+        && request.resource.data.externalEvents.size() <= 1000;
+    }
+
+    // Todo lo demás queda bloqueado.
     match /{document=**} {
       allow read, write: if false;
     }

@@ -2,16 +2,19 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
+  <!-- Solo se ejecuta código de este repositorio. Google (accounts/www.googleapis) es para el calendario opcional. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#f7f8fa" />
-  <meta name="description" content="Organizador personal inteligente: un día claro, tres prioridades y espacio real." />
+  <meta name="description" content="Control del flujo de trabajo: tareas, estados y seguimientos." />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Organizador" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="format-detection" content="telephone=no" />
-  <title>Organizador personal inteligente · 6.0.6</title>
-  <link rel="manifest" href="manifest.webmanifest?v=6.0.6" />
+  <title>Organizador de trabajo</title>
+  <link rel="manifest" href="manifest.webmanifest?v=7.0.0" />
   <link rel="icon" type="image/x-icon" href="favicon-v313.ico" sizes="any" />
   <link rel="shortcut icon" type="image/x-icon" href="favicon-v313.ico" />
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32-v313.png" />
@@ -20,16 +23,15 @@
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="icons/apple-touch-icon-v313.png" />
   <meta name="msapplication-TileColor" content="#07121f" />
   <meta name="msapplication-TileImage" content="icons/icon-512-v313.png" />
-  <meta name="msapplication-config" content="browserconfig.xml?v=6.0.6" />
-  <link rel="stylesheet" href="styles.css?v=6.0.6" />
+  <meta name="msapplication-config" content="browserconfig.xml?v=7.0.0" />
+  <link rel="stylesheet" href="styles.css?v=7.0.0" />
+  <link rel="stylesheet" href="flow.css?v=7.0.0" />
 </head>
 <body>
   <!-- Sprite SVG local: iconografía consistente, sin librerías externas. -->
   <svg class="svg-sprite" aria-hidden="true">
     <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10.5V20h13v-9.5"/><path d="M9.5 20v-5.5h5V20"/></symbol>
     <symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5.5A1.5 1.5 0 0 1 9.5 4h5A1.5 1.5 0 0 1 16 5.5V7"/><path d="M3 12h18"/><path d="M10 12v2h4v-2"/></symbol>
-    <symbol id="i-heart-home" viewBox="0 0 24 24"><path d="M4 11.5 12 5l8 6.5V20h-5v-5H9v5H4z"/><path d="M8.2 5.8C7.2 4 4.5 4.3 4.5 6.5c0 1.5 1.5 2.7 3.7 4.2 2.2-1.5 3.7-2.7 3.7-4.2 0-2.2-2.7-2.5-3.7-.7z"/></symbol>
-    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H11v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H13v16h4.5a2.5 2.5 0 0 1 2.5 2.5z"/></symbol>
     <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"/></symbol>
     <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.8 1.8 0 0 0 .36 1.98l.04.04-2.78 2.78-.04-.04A1.8 1.8 0 0 0 15 19.4a1.8 1.8 0 0 0-1.1 1.64V21h-3.8v-.06A1.8 1.8 0 0 0 9 19.4a1.8 1.8 0 0 0-1.98.36l-.04.04-2.78-2.78.04-.04A1.8 1.8 0 0 0 4.6 15a1.8 1.8 0 0 0-1.64-1.1H3v-3.8h.06A1.8 1.8 0 0 0 4.6 9a1.8 1.8 0 0 0-.36-1.98l-.04-.04L6.98 4.2l.04.04A1.8 1.8 0 0 0 9 4.6a1.8 1.8 0 0 0 1.1-1.64V3h3.8v.06A1.8 1.8 0 0 0 15 4.6a1.8 1.8 0 0 0 1.98-.36l.04-.04 2.78 2.78-.04.04A1.8 1.8 0 0 0 19.4 9a1.8 1.8 0 0 0 1.64 1.1H21v3.8h-.06A1.8 1.8 0 0 0 19.4 15z"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
@@ -67,15 +69,15 @@
     <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5z"/></symbol>
   </svg>
 
-  <div class="app-shell">
+  <div class="app-shell" id="appShell">
     <aside class="side-nav" aria-label="Navegación principal">
-      <div class="brand" aria-label="Organizador personal inteligente"><img src="icons/favicon-64-v313.png" alt="" width="42" height="42" /></div>
+      <div class="brand" aria-label="Organizador de trabajo"><img src="icons/favicon-64-v313.png" alt="" width="42" height="42" /></div>
       <nav class="nav-list">
         <button class="nav-item active" data-route="home"><svg><use href="#i-home"/></svg><span>Inicio</span></button>
         <button class="nav-item planning-nav" data-route="planning"><svg><use href="#i-layout"/></svg><span>Planificar</span></button>
-        <button class="nav-item" data-route="work"><svg><use href="#i-briefcase"/></svg><span>Trabajo</span></button>
-        <button class="nav-item" data-route="personal"><svg><use href="#i-heart-home"/></svg><span>Personal</span></button>
-        <button class="nav-item" data-route="study"><svg><use href="#i-book"/></svg><span>Estudios</span></button>
+        <button class="nav-item" data-route="flow"><svg><use href="#i-briefcase"/></svg><span>Flujo</span></button>
+        <button class="nav-item" data-route="waiting"><svg><use href="#i-clock"/></svg><span>En espera</span><em class="nav-count" id="waitingNavCount" hidden></em></button>
+        <button class="nav-item" data-route="calendar"><svg><use href="#i-calendar"/></svg><span>Calendario</span></button>
       </nav>
       <button class="nav-item nav-settings" id="openSettingsSide"><svg><use href="#i-settings"/></svg><span>Ajustes</span></button>
     </aside>
@@ -89,7 +91,6 @@
         <div class="top-actions">
           <button class="sync-issue-badge" id="syncIssueBadge" hidden aria-label="Problema de sincronización"><svg><use href="#i-cloud"/></svg><span>Sync</span></button>
           <button class="icon-btn keyboard-lock-btn" id="keyboardLockBtn" hidden aria-pressed="false" aria-label="Bloquear atajos de teclado" title="Bloquear atajos"><svg><use href="#i-lock"/></svg></button>
-          <button class="icon-btn" id="openCalendar" aria-label="Abrir calendario" title="Calendario"><svg><use href="#i-calendar"/></svg></button>
           <button class="icon-btn" id="openWhatsNew" aria-label="Ver novedades" title="Novedades"><svg><use href="#i-history"/></svg></button>
           <button class="icon-btn" id="openSettingsTop" aria-label="Abrir ajustes" title="Ajustes"><svg><use href="#i-settings"/></svg></button>
         </div>
@@ -99,7 +100,7 @@
         <section class="home-card" id="homeCard" data-load-level="balanced">
           <div class="home-greeting">
             <div>
-              <h2 id="greeting">Buenas tardes, Angel 👋</h2>
+              <h2 id="greeting">Hola 👋</h2>
               <p id="adaptiveLine">Solo lo que importa.</p>
             </div>
             <button class="quiet-icon" id="homeCalendarShortcut" aria-label="Ver calendario"><svg><use href="#i-calendar"/></svg></button>
@@ -114,6 +115,9 @@
             <button class="day-profile-pill" id="dayProfileBtn" type="button" aria-label="Cambiar perfil del día"><span id="capacityContext">0 min</span><small id="dayProfileLabel">Normal</small></button>
           </div>
           <div class="load-track" aria-hidden="true"><span id="loadBar"></span></div>
+
+          <div class="flow-strip" id="flowStrip" aria-label="Resumen del flujo"></div>
+          <section class="follow-up-block" id="followUpBlock" hidden></section>
 
           <div class="focus-heading">
             <div>
@@ -157,34 +161,45 @@
         </section>
       </section>
 
-      <section class="view" id="tasksView" aria-label="Tareas por categoría">
-        <section class="content-card">
-          <div class="section-header">
-            <div><span class="section-kicker">Área</span><h2 id="categoryTitle">Trabajo</h2></div>
-            <div class="category-controls">
-              <button class="focus-mode-btn" id="workFocusBtn" type="button" hidden><svg><use href="#i-target"/></svg><span>Enfoque</span></button>
-              <div class="segmented" role="group" aria-label="Filtro de tareas">
-                <button class="segment active" data-task-filter="open">Pendientes</button>
+      <section class="view" id="tasksView" aria-label="Flujo de trabajo">
+        <section class="content-card flow-card">
+          <div class="flow-toolbar">
+            <div class="area-chips" id="flowAreaChips" role="group" aria-label="Filtrar por área"></div>
+            <div class="flow-controls">
+              <div class="segmented" id="taskFilterGroup" role="group" aria-label="Filtro de tareas" hidden>
+                <button class="segment active" data-task-filter="open">Abiertas</button>
                 <button class="segment" data-task-filter="today">Hoy</button>
                 <button class="segment" data-task-filter="all">Todas</button>
               </div>
+              <div class="segmented" role="group" aria-label="Vista">
+                <button class="segment" data-flow-mode="board">Tablero</button>
+                <button class="segment" data-flow-mode="list">Lista</button>
+              </div>
             </div>
           </div>
-          <div id="categoryTaskList" class="task-list"></div>
+          <div id="flowBoard" class="flow-board"></div>
+          <div id="categoryTaskList" class="task-list" hidden></div>
           <div id="categoryEmpty" class="empty-state" hidden><div class="empty-check"><svg><use href="#i-check"/></svg></div><h3>Todo despejado</h3><p>No hay tareas aquí ahora mismo.</p></div>
+        </section>
+      </section>
+
+      <section class="view" id="waitingView" aria-label="En espera">
+        <section class="content-card flow-card">
+          <div class="area-chips" id="waitingAreaChips" role="group" aria-label="Filtrar por área"></div>
+          <div id="waitingList"></div>
         </section>
       </section>
 
       <section class="view planning-view" id="planningView" aria-label="Planificación semanal">
         <section class="planning-studio">
           <div class="planning-hero">
-            <div><span class="section-kicker">Planning Studio</span><h2>Tu semana, sin ruido</h2><p id="planningInsight">Equilibra la semana con una sola decisión.</p></div>
+            <div><span class="section-kicker">Planificación</span><h2>Tu semana, sin ruido</h2><p id="planningInsight">Equilibra la semana con una sola decisión.</p></div>
             <div class="planning-actions"><button class="weekend-plan-btn compact" id="weekendPlanBtn" hidden><svg><use href="#i-calendar"/></svg><span>Dejar planificada la semana próxima</span></button><button class="ghost-btn compact" id="planningCleanBtn">Limpiar</button><button class="primary-btn compact" id="planningBalanceBtn">Reequilibrar</button></div>
           </div>
           <div class="planning-week-nav" aria-label="Navegar semanas"><div class="week-nav-side"><button type="button" class="ghost-btn week-nav-btn" id="planningPrevWeekBtn" aria-label="Semana anterior"><svg><use href="#i-chevron-left"/></svg></button><button type="button" class="ghost-btn compact" id="planningThisWeekBtn">Esta semana</button></div><strong class="planning-week-label" id="planningWeekLabel">Semana actual</strong><div class="week-nav-side"><button type="button" class="ghost-btn week-nav-btn" id="planningNextWeekBtn" aria-label="Semana siguiente"><svg><use href="#i-chevron-right"/></svg></button></div></div><div class="planning-week" id="planningWeekBoard"></div>
           <div class="planning-grid">
             <section class="premium-panel"><div class="panel-head"><div><span class="section-kicker">Riesgo</span><h3>Lo que necesita atención</h3></div></div><div id="riskList" class="premium-list"></div></section>
-            <section class="premium-panel"><div class="panel-head"><div><span class="section-kicker">Smart lists</span><h3>Vistas que se crean solas</h3></div></div><div id="smartLists" class="smart-list-grid"></div></section>
+            <section class="premium-panel"><div class="panel-head"><div><span class="section-kicker">Listas automáticas</span><h3>Vistas que se crean solas</h3></div></div><div id="smartLists" class="smart-list-grid"></div></section>
             <section class="premium-panel"><div class="panel-head"><div><span class="section-kicker">Proyectos</span><h3>Resultados en movimiento</h3></div><button class="icon-btn subtle" id="newOutcomeBtn" aria-label="Nuevo resultado"><svg><use href="#i-plus"/></svg></button></div><div id="outcomeList" class="premium-list"></div></section>
             <section class="premium-panel"><div class="panel-head"><div><span class="section-kicker">Ritmo</span><h3>Una señal útil</h3></div></div><div id="premiumInsight" class="premium-insight"></div><div id="yearHeatmap" class="mini-heatmap" aria-label="Mapa de carga reciente"></div></section>
           </div>
@@ -201,7 +216,7 @@
               <button class="icon-btn subtle" id="calendarNext" aria-label="Siguiente"><svg><use href="#i-chevron-right"/></svg></button>
             </div>
           </div>
-          <div class="calendar-legend"><span><i class="dot work"></i>Trabajo</span><span><i class="dot personal"></i>Personal</span><span><i class="dot study"></i>Estudios</span><span><i class="dot external"></i>Agenda</span></div>
+          <div class="calendar-legend" id="calendarLegend"></div>
           <div class="week-capacity" id="weekCapacityStrip" aria-label="Carga semanal"></div>
           <div class="calendar-desktop">
             <div class="calendar-weekdays"><span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
@@ -243,7 +258,7 @@
         <input id="taskEditId" type="hidden" />
         <div class="quick-task-line"><input id="taskTitle" type="text" placeholder="¿Qué tienes que hacer?" maxlength="140" required autocomplete="off" /><button type="button" class="voice-btn" id="taskVoiceBtn" aria-label="Dictar tarea" title="Dictar"><svg><use href="#i-mic"/></svg></button></div>
         <div class="quick-meta-row">
-          <label class="mini-select"><span>Área</span><select id="taskCategory"><option value="work">Trabajo</option><option value="personal">Personal</option><option value="study">Estudios</option></select></label>
+          <label class="mini-select"><span>Área</span><select id="taskArea"></select></label>
           <label class="mini-select"><span>Tiempo</span><select id="taskDuration"><option value="" selected>Sin estimar</option><option value="10">10m</option><option value="15">15m</option><option value="20">20m</option><option value="30">30m</option><option value="45">45m</option><option value="60">1h</option><option value="90">1h30</option><option value="120">2h</option></select></label>
           <button type="button" class="mini-chip" id="taskDateCycle"><span>Cuándo</span><strong>Hoy</strong></button>
           <button type="button" class="mini-chip" id="taskPriorityCycle"><span>Prioridad</span><strong>Media</strong></button>
@@ -251,8 +266,8 @@
         <button type="button" class="advanced-toggle" id="taskAdvancedToggle"><span>Más opciones</span><svg><use href="#i-chevron-right"/></svg></button>
         <div class="task-advanced" id="taskAdvancedFields" hidden>
           <div class="form-grid two"><label class="field"><span>Agendada</span><input id="taskScheduledDate" type="date" /></label><label class="field"><span>Hora</span><input id="taskScheduledTime" type="time" /></label></div>
-          <div class="form-grid two"><label class="field"><span>Fecha límite</span><input id="taskDeadline" type="date" /></label><label class="field"><span>Repetir</span><select id="taskRecurrence"><option value="none">No repetir</option><option value="daily">Cada día</option><option value="weekly">Cada semana</option><option value="flex-weekly">Flexible semanal</option><option value="monthly">Cada mes</option></select></label></div>
-          <div class="form-grid two"><label class="field"><span>Proyecto <small>opcional</small></span><input id="taskProject" type="text" maxlength="60" placeholder="Ej. Mudanza" /></label><label class="field"><span>Contexto</span><select id="taskContext"><option value="">Automático</option><option value="focus">Concentración</option><option value="admin">Gestiones</option><option value="home">Casa</option><option value="out">Fuera</option></select></label></div>
+          <div class="form-grid two"><label class="field"><span>Fecha límite</span><input id="taskDeadline" type="date" /></label><label class="field"><span>Repetir</span><select id="taskRecurrence"><option value="none">No repetir</option><option value="daily">Cada día</option><option value="workdays">De lunes a viernes</option><option value="weekly">Cada semana</option><option value="flex-weekly">Flexible semanal</option><option value="monthly">Cada mes</option></select></label></div>
+          <div class="form-grid two"><label class="field"><span>Proyecto <small>opcional</small></span><input id="taskProject" type="text" maxlength="60" placeholder="Ej. Renovación de equipos" /></label><label class="field"><span>Contexto</span><select id="taskContext"><option value="">Automático</option><option value="focus">Concentración</option><option value="admin">Gestiones</option><option value="out">Presencial</option></select></label></div>
           <div class="form-grid two"><label class="field"><span>Resultado <small>opcional</small></span><input id="taskOutcome" type="text" maxlength="80" placeholder="Qué quieres conseguir" /></label><label class="field"><span>Depende de</span><select id="taskDependsOn"><option value="">Ninguna</option></select></label></div>
           <div class="choice-block"><span class="choice-title">Prioridad</span><div class="choice-row" data-choice-group="priority"><button type="button" data-value="low">Baja</button><button type="button" data-value="medium" class="selected">Media</button><button type="button" data-value="high"><i class="priority-dot"></i>Alta</button></div><input type="hidden" id="taskPriority" value="medium" /></div>
           <div class="choice-block"><span class="choice-title">Energía <small>opcional</small></span><div class="choice-row energy-choice" data-choice-group="energy"><button type="button" data-value="low">○ Baja</button><button type="button" data-value="normal" class="selected">◐ Normal</button><button type="button" data-value="high">● Alta</button></div><input type="hidden" id="taskEnergy" value="normal" /></div>
@@ -260,6 +275,7 @@
           <div class="capacity-preview" id="taskCapacityPreview"></div>
           <button type="button" class="advanced-toggle history-toggle" id="taskHistoryBtn" hidden><svg><use href="#i-history"/></svg><span>Ver historial de la tarea</span></button>
         </div>
+        <p class="sensitive-warning" role="alert" hidden></p>
         <div class="sheet-actions compact-save-row"><button type="button" class="ghost-btn" data-close-sheet="taskSheet">Cancelar</button><button type="submit" class="primary-btn">Guardar</button></div>
       </form>
     </section>
@@ -272,7 +288,8 @@
       <form id="quickForm" class="sheet-body">
         <div class="sheet-handle"></div>
         <div class="sheet-header"><div><span class="section-kicker">Entrada rápida</span><h2>Escribe como piensas</h2></div><button type="button" class="icon-btn subtle" data-close-sheet="quickSheet" aria-label="Cerrar"><svg><use href="#i-close"/></svg></button></div>
-        <label class="field quick-natural"><span class="quick-input-wrap"><input id="quickTaskInput" type="text" placeholder="Llamar a Laura mañana 18:00 personal alta 20m" autocomplete="off" /><button type="button" class="voice-btn" id="quickVoiceBtn" aria-label="Dictar entrada"><svg><use href="#i-mic"/></svg></button></span><small>Fecha · hora · área · prioridad · duración</small></label>
+        <label class="field quick-natural"><span class="quick-input-wrap"><input id="quickTaskInput" type="text" placeholder="Reclamar pieza mañana 10:30 20m #rutas !alta" autocomplete="off" /><button type="button" class="voice-btn" id="quickVoiceBtn" aria-label="Dictar entrada"><svg><use href="#i-mic"/></svg></button></span><small>Fecha · hora · duración · #área · !alta, !media o !baja</small></label>
+        <p class="sensitive-warning" role="alert" hidden></p>
         <div class="sheet-actions"><button type="button" class="ghost-btn" data-close-sheet="quickSheet">Cancelar</button><button type="submit" class="primary-btn"><svg><use href="#i-bolt"/></svg> Crear</button></div>
       </form>
     </section>
@@ -285,10 +302,11 @@
       <form id="reminderForm" class="sheet-body">
         <div class="sheet-handle"></div>
         <div class="sheet-header"><div><span class="section-kicker">Recordatorio</span><h2>Que no se te pase</h2></div><button type="button" class="icon-btn subtle" data-close-sheet="reminderSheet" aria-label="Cerrar"><svg><use href="#i-close"/></svg></button></div>
-        <label class="field"><span>Recordarme</span><input id="reminderTitle" type="text" maxlength="140" required placeholder="Ej. Llamar al médico" /></label>
+        <label class="field"><span>Recordarme</span><input id="reminderTitle" type="text" maxlength="140" required placeholder="Ej. Confirmar cita de mañana" /></label>
         <div class="form-grid two"><label class="field"><span>Día</span><input id="reminderDate" type="date" required /></label><label class="field"><span>Hora</span><input id="reminderTime" type="time" /></label></div>
-        <label class="field"><span>Área</span><select id="reminderCategory"><option value="personal">Vida personal / vivienda</option><option value="work">Trabajo</option><option value="study">Estudios</option></select></label>
-        <p class="micro-note">Se muestra en tu agenda y, mientras la app esté abierta, avisa al llegar la hora.</p>
+        <label class="field"><span>Área</span><select id="reminderArea"></select></label>
+        <p class="micro-note">Se muestra en tu agenda y avisa al llegar la hora si la app está abierta.</p>
+        <p class="sensitive-warning" role="alert" hidden></p>
         <div class="sheet-actions"><button type="button" class="ghost-btn" data-close-sheet="reminderSheet">Cancelar</button><button type="submit" class="primary-btn">Guardar</button></div>
       </form>
     </section>
@@ -307,11 +325,13 @@
       <form id="settingsForm" class="sheet-body settings-organized">
         <div class="sheet-handle"></div>
         <div class="sheet-header"><div><span class="section-kicker">Ajustes</span><h2>Configuración</h2><p class="settings-intro">Lo esencial primero. Abre solo el bloque que necesites.</p></div><button type="button" class="icon-btn subtle" data-close-sheet="settingsSheet" aria-label="Cerrar"><svg><use href="#i-close"/></svg></button></div>
-        <div class="settings-section settings-primary"><span class="section-kicker">General</span><h3>Tu día</h3><div class="form-grid two"><label class="field"><span>Nombre</span><input id="settingsName" type="text" maxlength="40" /></label><label class="field"><span>Capacidad base</span><select id="settingsCapacity"><option value="300">5 h</option><option value="360">6 h</option><option value="420">7 h</option><option value="450">7 h 30 min</option><option value="480">8 h</option></select></label></div>
+        <div class="settings-section settings-primary"><span class="section-kicker">General</span><h3>Tu día</h3><div class="form-grid two"><label class="field"><span>Nombre</span><input id="settingsName" type="text" maxlength="40" autocomplete="off" /></label><label class="field"><span>Capacidad base</span><select id="settingsCapacity"><option value="300">5 h</option><option value="360">6 h</option><option value="420">7 h</option><option value="450">7 h 30 min</option><option value="480">8 h</option></select></label></div>
+        <div class="form-grid two"><label class="field"><span>Inicio de jornada</span><input id="settingsWorkStart" type="time" required /></label><label class="field"><span>Fin de jornada</span><input id="settingsWorkEnd" type="time" required /></label></div>
         <label class="toggle-row"><div><strong>Respuesta háptica</strong><span>Vibración mínima cuando el dispositivo lo permite.</span></div><input type="checkbox" id="settingsHaptics" /></label>
-        <label class="toggle-row"><div><strong>Modo fin de semana</strong><span>Reduce el peso del trabajo y prioriza vida personal.</span></div><input type="checkbox" id="settingsWeekendMode" /></label>
         <div class="form-grid two"><label class="field"><span>Tema</span><select id="settingsTheme"><option value="neutral">Neutro</option><option value="warm">Cálido</option><option value="cool">Frío</option></select></label><label class="field"><span>Perfil por defecto</span><select id="settingsDefaultProfile"><option value="normal">Normal</option><option value="intense">Intenso</option><option value="light">Ligero</option><option value="rest">Descanso</option></select></label></div>
+        <label class="toggle-row"><div><strong>Avisar de datos sensibles</strong><span>Antes de guardar IP, correos, teléfonos, DNI o números de serie.</span></div><input type="checkbox" id="settingsSensitiveGuard" /></label>
         <label class="toggle-row"><div><strong>Modo privacidad</strong><span>Oculta la app al pasar a segundo plano.</span></div><input type="checkbox" id="settingsPrivacyMode" /></label></div>
+        <div class="settings-section areas-settings-section"><h3>Cómo clasificas tu trabajo</h3><div id="areaEditor" class="area-editor"></div><p class="micro-note">Los cambios se guardan al momento y se sincronizan. Al quitar un área, sus tareas quedan «Sin clasificar».</p></div>
         <div class="settings-section sync-settings-section">
           <span class="section-kicker">Sincronización</span>
           <h3>Mismos datos en iPhone y Windows</h3>
@@ -322,7 +342,7 @@
             </div>
             <div id="syncAuthPanel" class="sync-auth-panel">
               <label class="field sync-field"><span>Email</span><input id="syncEmail" type="email" inputmode="email" autocomplete="username" placeholder="tu@email.com" /></label>
-              <label class="field sync-field"><span>Contraseña</span><input id="syncPassword" type="password" autocomplete="current-password" minlength="6" placeholder="Mínimo 6 caracteres" /></label>
+              <label class="field sync-field"><span>Contraseña</span><input id="syncPassword" type="password" autocomplete="current-password" placeholder="Cuenta nueva: mínimo 10 caracteres" /></label>
               <div class="sync-auth-actions">
                 <button type="button" class="primary-btn" id="syncSignInBtn">Entrar</button>
                 <button type="button" class="ghost-btn" id="syncCreateBtn">Crear cuenta</button>
@@ -331,23 +351,23 @@
             </div>
             <div id="syncSignedPanel" class="sync-signed-panel" hidden>
               <button type="button" class="connect-btn" id="syncNowBtn"><strong>Sincronizar ahora</strong><span>Comprobar la nube y este dispositivo.</span></button>
-              <button type="button" class="connect-btn" id="syncSignOutBtn"><strong>Desconectar cuenta</strong><span>Los datos locales se conservan.</span></button>
+              <button type="button" class="connect-btn" id="syncSignOutBtn"><strong>Desconectar cuenta</strong><span>Podrás conservar o borrar los datos de este equipo.</span></button>
             </div>
           </div>
-          <p class="micro-note">Firebase mantiene las tareas sincronizadas en tiempo real. Primera conexión: crea o inicia la cuenta primero en el dispositivo que ya contiene tus datos reales. La app conserva copia local y Firestore reenvía los cambios cuando vuelve Internet.</p>
+          <p class="micro-note">Las tareas se guardan en este dispositivo y en tu proyecto de Firebase. Usa referencias, no datos personales de clientes.</p>
         </div>
         <div class="settings-section premium-settings-section"><span class="section-kicker">Inteligencia</span><h3>Más ayuda, misma calma</h3>
           <label class="toggle-row"><div><strong>Modo inteligente</strong><span>Activa predicción, riesgo, batching y recomendaciones adaptativas.</span></div><input type="checkbox" id="settingsIntelligentMode" /></label>
           <div class="form-grid two"><label class="field"><span>Margen automático</span><select id="settingsBuffer"><option value="0">Sin margen</option><option value="10">10%</option><option value="15">15%</option><option value="20">20%</option></select></label><label class="field"><span>Máx. tareas altas/día</span><select id="settingsMaxHigh"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label></div>
-          <label class="toggle-row"><div><strong>Fin de semana sin trabajo</strong><span>Evita proponer trabajo salvo que sea urgente.</span></div><input type="checkbox" id="settingsWorkFreeWeekend" /></label>
+          <label class="toggle-row"><div><strong>Fines de semana libres</strong><span>No propone sábados ni domingos al aplazar o repartir tareas.</span></div><input type="checkbox" id="settingsWorkFreeWeekend" /></label>
           <label class="field"><span>Apariencia</span><select id="settingsAppearance"><option value="system">Sistema</option><option value="light">Claro</option><option value="dark">Oscuro</option></select></label>
         </div>
-        <div class="settings-section"><span class="section-kicker">Datos premium</span><h3>Historial y seguridad</h3><div class="connect-grid"><button type="button" class="connect-btn" id="openTrashBtn"><strong>Papelera</strong><span>Recupera tareas eliminadas</span></button><button type="button" class="connect-btn" id="exportCsvBtn"><strong>Exportar CSV</strong><span>Datos legibles fuera de la app</span></button><button type="button" class="connect-btn" id="autoBackupBtn"><strong>Copia rápida</strong><span>Snapshot local versionado</span></button></div></div>
+        <div class="settings-section"><span class="section-kicker">Datos premium</span><h3>Historial y seguridad</h3><div class="connect-grid"><button type="button" class="connect-btn" id="openTrashBtn"><strong>Papelera</strong><span>Recupera tareas eliminadas</span></button><button type="button" class="connect-btn" id="exportCsvBtn"><strong>Exportar CSV</strong><span>Datos legibles fuera de la app</span></button><button type="button" class="connect-btn" id="autoBackupBtn"><strong>Copia rápida</strong><span>Descarga un JSON ahora</span></button><button type="button" class="connect-btn" id="localBackupsBtn"><strong>Copias automáticas</strong><span>Una al día, en este dispositivo</span></button></div></div>
         <div class="settings-section"><span class="section-kicker">Calendarios</span><h3>La agenda da contexto, no manda</h3><div class="connect-grid"><button type="button" class="connect-btn" id="googleSyncBtn"><strong>Google Calendar</strong><span id="googleSyncStatus">Conectar y sincronizar</span></button><button type="button" class="connect-btn" id="appleExportBtn"><strong>Apple Calendar</strong><span>Exportar tareas .ics</span></button><button type="button" class="connect-btn" id="icsImportBtn"><strong>Importar .ics</strong><span>Apple, Google u otro</span></button><input type="file" id="icsFileInput" accept=".ics,text/calendar" hidden /></div></div>
-        <div class="settings-section"><span class="section-kicker">Instalación</span><h3>Úsala como una app</h3><button type="button" class="connect-btn install-btn" id="installAppBtn"><strong>Instalar Organizador</strong><span id="installAppStatus">Disponible en PWA compatible</span></button></div>
+        <div class="settings-section"><span class="section-kicker">Instalación</span><h3>Úsala como una app</h3><button type="button" class="connect-btn" id="notificationsBtn"><strong>Avisos del sistema</strong><span id="notificationsStatus"></span></button><button type="button" class="connect-btn install-btn" id="installAppBtn"><strong>Instalar Organizador</strong><span id="installAppStatus">Disponible en PWA compatible</span></button></div>
         <div class="settings-section"><span class="section-kicker">Seguridad local</span><h3>Privacidad en este dispositivo</h3><div class="connect-grid"><button type="button" class="connect-btn" id="localLockBtn"><strong>Bloqueo con PIN</strong><span id="localLockStatus">Desactivado</span></button><button type="button" class="connect-btn" id="biometricSetupBtn"><strong>Biometría / dispositivo</strong><span id="biometricStatus">Configurar si está disponible</span></button></div></div>
-        <div class="settings-section"><span class="section-kicker">Datos</span><h3>Copia y restauración</h3><div class="connect-grid"><button type="button" class="connect-btn" id="exportBackupBtn"><strong>Exportar copia</strong><span>JSON completo y portable.</span></button><button type="button" class="connect-btn" id="importBackupBtn"><strong>Importar copia</strong><span>Previsualizar antes de mezclar.</span></button><input type="file" id="backupFileInput" accept="application/json,.json" hidden /></div><button type="button" class="connect-btn reset-app-btn" id="resetAppBtn"><strong>Resetear aplicación</strong><span>Borrar tareas, ajustes y memoria de la app.</span></button></div>
-        <div class="settings-section app-health"><span class="section-kicker">Diagnóstico</span><h3>Estado de la aplicación</h3><div class="health-row"><span>Versión</span><strong>6.0.6 · esquema 6</strong></div><button type="button" class="connect-btn" id="copyDiagnosticsBtn"><strong>Copiar diagnóstico</strong><span>Versión, sincronización y últimos errores locales.</span></button></div><div class="sheet-actions"><button type="button" class="ghost-btn" data-close-sheet="settingsSheet">Cerrar</button><button type="submit" class="primary-btn">Guardar ajustes</button></div>
+        <div class="settings-section"><span class="section-kicker">Datos</span><h3>Copia y restauración</h3><div class="connect-grid"><button type="button" class="connect-btn" id="exportBackupBtn"><strong>Exportar copia</strong><span>JSON completo, sin cifrar.</span></button><button type="button" class="connect-btn" id="importBackupBtn"><strong>Importar copia</strong><span>Previsualizar antes de mezclar.</span></button><input type="file" id="backupFileInput" accept="application/json,.json" hidden /></div><button type="button" class="connect-btn reset-app-btn" id="resetAppBtn"><strong>Resetear aplicación</strong><span>Borrar tareas, ajustes y memoria de la app.</span></button></div>
+        <div class="settings-section app-health"><span class="section-kicker">Diagnóstico</span><h3>Estado de la aplicación</h3><div class="health-row"><span>Versión</span><strong>7.0.0 · esquema 7</strong></div><button type="button" class="connect-btn" id="copyDiagnosticsBtn"><strong>Copiar diagnóstico</strong><span>Versión, sincronización y últimos errores locales.</span></button></div><div class="sheet-actions"><button type="button" class="ghost-btn" data-close-sheet="settingsSheet">Cerrar</button><button type="submit" class="primary-btn">Guardar ajustes</button></div>
       </form>
     </section>
   </div>
@@ -369,9 +389,15 @@
   <div class="undo-bar" id="undoBar" role="status" aria-live="polite" hidden><span id="undoText">Tarea completada</span><button id="undoBtn">Deshacer</button></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="config.js?v=6.0.6"></script>
-  <script src="core.js?v=6.0.6"></script>
-  <script src="platform.js?v=6.0.6"></script>
-  <script src="app.js?v=6.0.6"></script>
+  <script src="config.js?v=7.0.0"></script>
+  <script src="core.js?v=7.0.0"></script>
+  <script src="platform.js?v=7.0.0"></script>
+  <script src="model.js?v=7.0.0"></script>
+  <script src="privacy.js?v=7.0.0"></script>
+  <script src="parser.js?v=7.0.0"></script>
+  <script src="sync-core.js?v=7.0.0"></script>
+  <script src="sync.js?v=7.0.0"></script>
+  <script src="flow-ui.js?v=7.0.0"></script>
+  <script src="app.js?v=7.0.0"></script>
 </body>
 </html>

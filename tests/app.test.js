@@ -170,14 +170,24 @@ test('Inicio: citas por hora, después vencidas y en curso; nada en espera; sin 
   await done();
 });
 
-test('iPhone instalada: el menú llega al borde inferior aunque iOS recorte la altura', { concurrency: true }, async () => {
+test('iPhone instalada: pide la pantalla entera y nada fijo se sale de la zona visible', { concurrency: true }, async () => {
   const context = await browser.newContext({ viewport: { width: 393, height: 793 }, screen: { width: 393, height: 852 }, hasTouch: true, isMobile: true, serviceWorkers: 'block',
     userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15' });
   const page = await context.newPage();
   await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'standalone', { get: () => true }));
   await page.goto(url);
-  await page.waitForFunction(() => getComputedStyle(document.documentElement).getPropertyValue('--ios-gap') === '59px');
-  assert.equal(await page.evaluate(() => Math.round(document.querySelector('.side-nav').getBoundingClientRect().bottom)), 852);
+  await page.waitForSelector('html.ios-app');
+  // iOS no pinta por debajo de su ventana: el menú tiene que acabar justo en ella, también cuando crece.
+  for (const height of [793, 852]) {
+    await page.setViewportSize({ width: 393, height });
+    const box = await page.evaluate(() => {
+      const nav = document.querySelector('.side-nav').getBoundingClientRect(), label = document.querySelector('.side-nav .nav-item').getBoundingClientRect();
+      return { nav: Math.round(nav.bottom), label: label.bottom, html: document.documentElement.getBoundingClientRect().height };
+    });
+    assert.equal(box.nav, height);
+    assert.ok(box.label <= height);
+    assert.equal(box.html, height);
+  }
   await context.close();
 });
 

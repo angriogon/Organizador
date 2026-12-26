@@ -2,7 +2,7 @@
 
 /* Al publicar una versión nueva, cambia VERSION aquí, en core.js y en index.html.
    `npm test` comprueba que las tres coinciden y que existe cada archivo de la lista. */
-const VERSION = '7.1.1';
+const VERSION = '7.1.2';
 const CACHE_NAME = `opi-v${VERSION}-shell`;
 const APP_SHELL = [
   './', './index.html',

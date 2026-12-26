@@ -9,7 +9,7 @@ Scripts clásicos cargados en orden por `index.html`. Sin compilación a propós
 | `privacy.js` | Detección de datos sensibles, PIN, CSV seguro | No |
 | `parser.js` | Texto libre → tarea | No |
 | `sync-core.js` | Decide qué versión gana (función pura) | No |
-| `platform.js` | Diferencias iOS / Windows y corrección de altura en iPhone (`--ios-gap`) | Sí |
+| `platform.js` | Diferencias iOS / Windows y altura completa en iPhone (`html.ios-app`) | Sí |
 | `sync.js` | Firebase: leer, escribir, cuenta, conflictos | Sí |
 | `flow-ui.js` | Tablero, En espera, áreas, avisos | Sí |
 | `home.js` | Inicio (solo lectura) | Sí |

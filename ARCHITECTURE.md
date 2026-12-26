@@ -1,27 +1,53 @@
-# Arquitectura OPI · v6.0
+# Arquitectura · 7.0
 
-La rama 6.0 fija la dirección definitiva de Organizador: **capturar → planificar → hacer → adaptar**. Esta RC conserva el esquema de datos 6 y las rutas Firebase para que la actualización desde 5.x sea no destructiva.
+Scripts clásicos cargados en orden por `index.html`. Sin compilación a propósito: GitHub Pages sirve la raíz de `main` y publicar es subir archivos.
 
-## Capas actuales
-- `core.js`: fechas, duración, recurrencias, normalización y contrato de datos determinista.
-- `platform.js`: capacidades y diferencias iOS / PWA Windows.
-- `app.js`: coordinador funcional legado que se irá reduciendo por extracción segura.
-- `sw.js`: shell offline versionado y actualización de la PWA.
+| Archivo | Responsabilidad | DOM |
+|---|---|---|
+| `core.js` | Versión, claves de almacenamiento, fechas, recurrencias | No |
+| `model.js` | Contrato de datos: normalizar tareas, ajustes y áreas; estados; migración | No |
+| `privacy.js` | Detección de datos sensibles, PIN, CSV seguro | No |
+| `parser.js` | Texto libre → tarea | No |
+| `sync-core.js` | Decide qué versión gana (función pura) | No |
+| `platform.js` | Diferencias iOS / Windows | Sí |
+| `sync.js` | Firebase: leer, escribir, cuenta, conflictos | Sí |
+| `flow-ui.js` | Tablero, En espera, áreas, avisos | Sí |
+| `app.js` | Resto de la interfaz, planificación y arranque | Sí |
+| `sw.js` | Modo sin conexión | — |
+| `vendor/` | SDK de Firebase alojado aquí, sin CDN | — |
 
-## Reglas 6.0
-1. Ninguna migración borra la fuente anterior en el primer arranque.
-2. Cada bug reproducido debe generar una prueba de regresión.
-3. Los controles mantienen hitbox ≥44 px, aunque su representación visual pueda ser menor.
-4. Los overlays, gestos, foco, toasts y Undo convergerán en gestores únicos.
-5. La UI no debe escribir directamente en Firebase en la arquitectura final; Repository y Sync Engine serán la frontera.
-6. iOS es Action Companion; Windows/Web es Planning Studio. Los datos son los mismos, la densidad de interfaz no tiene por qué serlo.
+## Reglas
 
-## Siguiente consolidación segura
-Extraer por etapas `tasks/`, `sync/`, `ui/overlays`, `ui/gestures` y `planning/`, acompañando cada extracción de tests. La migración de datos locales a IndexedDB se hará mediante copia + validación + fallback, nunca borrando `localStorage` automáticamente en la primera migración.
+1. **Todo dato externo pasa por `normalize*`** (copia, nube, localStorage). Es la barrera contra HTML malicioso en identificadores y colores.
+2. **Los cambios de estado pasan por `transitionTask`**, que mantiene coherentes `status`, `completedAt` y los campos de espera.
+3. **La base de sincronización solo avanza cuando el servidor confirma**, y no se escribe en la nube hasta haber visto su estado (`sync.fresh`).
+4. Un paso de arranque que falle no impide los demás.
+5. Cada fallo corregido deja una prueba.
 
+## Sincronización
 
-## Adaptive Day Engine · 6.0
-6.0 consolidates the first unified deterministic ADE core: `getDayState()`, dynamic remaining capacity, robust median-based duration prediction, temporal priority, decomposed risk, confidence and formal task states. Existing screens progressively consume this shared core; no remote AI is required.
+Mezcla a tres bandas por tarea: local, remota y *base* (huella de lo último que ambos tenían igual).
 
-## ADE Adaptation (6.0.1)
-Las señales de cansancio, capacidad reducida, ausencia y cierre alimentan el DayState. Las replanificaciones automáticas no incrementan el contador de aplazamientos. El aprendizaje histórico ignora días marcados como anómalos y la carga realizada se contabiliza por fecha real de ejecución.
+| Local vs. base | Remota vs. base | Resultado |
+|---|---|---|
+| igual | cambió | gana la remota |
+| cambió | igual | se sube la local |
+| cambió | cambió | conflicto: decide la persona |
+| nueva | no existe | se sube |
+| igual | no existe | se borró en otro equipo |
+
+Una lectura desde caché nunca borra nada.
+
+## Datos (esquema 7)
+
+`status`: `todo` · `doing` · `waiting` · `done`. `area`: id de `settings.areas` o vacío.
+`category: 'work'` se conserva solo para que un dispositivo que siga en 6.x no se rompa; se puede retirar cuando todos estén en 7.
+
+## Actualizar el SDK de Firebase
+
+Copiar `firebase-{app,auth,firestore}-compat.js` del paquete npm `firebase` a `vendor/`, quitar la línea `sourceMappingURL`, subir la versión de la app y pasar `test:sync`.
+
+## Deuda conocida
+
+- `app.js` y `styles.css` siguen siendo grandes. `styles.css` acumula capas de versiones y muchos `!important`.
+- `localStorage` ronda los 5 MB. Suficiente para miles de tareas; si se añadieran adjuntos habría que pasar a IndexedDB.

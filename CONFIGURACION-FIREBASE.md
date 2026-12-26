@@ -1,4 +1,4 @@
-# Configuración exacta de Firebase · Organizador v5.0
+# Configuración exacta de Firebase · Organizador 7
 
 Esta versión usa **Firebase Authentication + Cloud Firestore** para que la web app añadida a la pantalla de inicio del iPhone y la PWA de Windows compartan las mismas tareas en tiempo real.
 
@@ -56,7 +56,7 @@ No cierres esta información hasta haber rellenado `config.js`.
 
 # PANTALLA 3 · Rellenar `config.js`
 
-En el ZIP v5.0 abre el archivo `config.js` con un editor de texto.
+En el ZIP v7 abre el archivo `config.js` con un editor de texto.
 
 Verás:
 
@@ -111,7 +111,7 @@ La app utiliza una contraseña normal, así que no necesitas SMTP ni códigos OT
 
 ### Política de contraseña
 
-En **Authentication → Settings / Configuración → Password policy / Política de contraseña** puedes dejar la política predeterminada. Firebase admite un mínimo predeterminado de 6 caracteres y la app v5.0 también exige al menos 6.
+En **Authentication → Settings / Configuración → Password policy / Política de contraseña** puedes dejar la política predeterminada. Firebase admite un mínimo predeterminado de 6 caracteres y la app v7 también exige al menos 6.
 
 ---
 
@@ -156,25 +156,11 @@ El ZIP incluye `firestore.rules`.
 1. En Firebase Console abre **Databases & Storage → Firestore**.
 2. Entra en la pestaña **Rules / Reglas**.
 3. Borra el contenido actual.
-4. Copia TODO el contenido de `firestore.rules`:
-
-```text
-rules_version = '2';
-
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /users/{userId}/{document=**} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
-    }
-
-    match /{document=**} {
-      allow read, write: if false;
-    }
-  }
-}
-```
-
+4. Copia TODO el contenido del archivo `firestore.rules` del repositorio (no uses reglas de guías antiguas).
 5. Pulsa **Publish / Publicar**.
+
+Las reglas comprueban dos cosas: que cada cuenta solo llegue a sus propios documentos y que lo que se escribe tenga forma de tarea, con límites de tamaño.
+Si solo la vas a usar tú, activa además la línea `TU_UID` que verás comentada al principio del archivo.
 
 Estas reglas son esenciales: cada cuenta solo puede leer y modificar los documentos que están dentro de su propio UID.
 
@@ -184,7 +170,7 @@ Estas reglas son esenciales: cada cuenta solo puede leer y modificar los documen
 
 No crees `users`, `tasks` ni documentos a mano en Firestore.
 
-Cuando inicies sesión desde la app por primera vez, v5.0 creará automáticamente una estructura similar a:
+Cuando inicies sesión desde la app por primera vez, v7 creará automáticamente una estructura similar a:
 
 ```text
 users
@@ -201,9 +187,9 @@ Cada tarea es un documento independiente. Esto permite que completar una tarea e
 
 ---
 
-# PANTALLA 9 · Subir v5.0 a GitHub
+# PANTALLA 9 · Subir v7 a GitHub
 
-1. Descomprime `organizador-personal-inteligente-v5.0-github.zip`.
+1. Descomprime `el ZIP del proyecto`.
 2. Edita `config.js` con tus datos de Firebase **antes** de subirlo.
 3. En tu repositorio GitHub elimina los archivos antiguos de la versión anterior o sustitúyelos todos por los del ZIP.
 4. Sube **el contenido del ZIP**, dejando `index.html` directamente en la raíz.
@@ -213,6 +199,8 @@ Cada tarea es un documento independiente. Esto permite que completar una tarea e
 index.html
 app.js
 styles.css
+flow.css, core.js, model.js, privacy.js, parser.js, sync-core.js, sync.js, flow-ui.js, platform.js
+vendor/
 config.js
 sw.js
 manifest.webmanifest
@@ -232,11 +220,11 @@ Este paso es importante para migrar tus tareas actuales.
 
 Si tus tareas reales están ahora mismo en el iPhone:
 
-1. Publica v5.0 en GitHub Pages.
+1. Publica v7 en GitHub Pages.
 2. Abre primero la app en el **iPhone**.
 3. Entra en **Ajustes → Sincronización**.
 4. Escribe tu email.
-5. Escribe una contraseña de al menos 6 caracteres.
+5. Escribe una contraseña de al menos 10 caracteres.
 6. Pulsa **Crear cuenta**.
 7. Espera a que el estado cambie a **Todo sincronizado / Sincronización en tiempo real activa**.
 
@@ -246,7 +234,7 @@ Como Firebase estará vacío, ese primer dispositivo subirá automáticamente la
 
 # PANTALLA 11 · Conectar Windows
 
-1. Abre la PWA de Windows actualizada a v5.0.
+1. Abre la PWA de Windows actualizada a v7.
 2. Ve a **Ajustes → Sincronización**.
 3. Escribe **el mismo email**.
 4. Escribe **la misma contraseña**.
@@ -280,11 +268,23 @@ En Firebase Console también puedes abrir **Firestore → Data / Datos** y compr
 
 ---
 
+# PANTALLA 13 · Cerrar la puerta
+
+La URL y la configuración web son públicas: es normal en Firebase, pero cualquiera puede *intentar* crearse una cuenta en tu proyecto y gastar tu cuota.
+Cuando tu cuenta ya exista:
+
+1. **Authentication → Settings → User actions**: desmarca **Enable create (sign-up)**. Tu cuenta sigue funcionando.
+2. **Authentication → Settings → User actions**: deja activa la **protección contra enumeración de emails**.
+3. **Google Cloud Console → APIs y servicios → Credenciales → Browser key**: restringe por *HTTP referrer* a `https://TU-USUARIO.github.io/*` y a `https://TU-PROYECTO.firebaseapp.com/*`.
+4. **Firestore → Rules**: pon tu UID en `firestore.rules` y publica.
+
+---
+
 # Qué significan los estados de sincronización de la app
 
 - **Verde**: conectada y escuchando cambios de Firestore.
 - **Ámbar**: está guardando o comprobando cambios.
-- **Marrón**: el dispositivo está sin conexión; los cambios quedan en caché para sincronizarse después.
+- **Marrón**: el dispositivo está sin conexión; los cambios quedan guardados en ese equipo y se envían al volver Internet.
 - **Rojo**: hay un error de configuración, autenticación o reglas.
 
 El botón **Sincronizar ahora** fuerza una comprobación contra el servidor cuando hay conexión.
@@ -311,7 +311,7 @@ Comprueba:
 
 1. que ambas usan el mismo email;
 2. que ambas están online;
-3. que la versión publicada es v5.0;
+3. que la versión publicada es v7;
 4. que Firestore Rules están publicadas;
 5. cierra y vuelve a abrir la PWA para que el Service Worker cargue la nueva versión si venías de v4.0/v3.x.
 
@@ -323,7 +323,7 @@ En iPhone cierra completamente la web app y vuelve a abrirla. Si siguiera anclad
 
 # Archivos que NO debes subir nunca a GitHub
 
-Esta v5.0 no necesita ninguno de estos archivos, pero si algún día Firebase te los ofrece para un servidor, no los publiques:
+Esta v7 no necesita ninguno de estos archivos, pero si algún día Firebase te los ofrece para un servidor, no los publiques:
 
 - service-account JSON;
 - claves privadas;

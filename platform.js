@@ -8,13 +8,3 @@ function isStandaloneApp(){ return matchMedia('(display-mode: standalone)').matc
 function isWindowsPWA(){ return isStandaloneApp() && !isIOS() && /Windows/i.test(navigator.userAgent||''); }
 function reduceMotion() { return matchMedia('(prefers-reduced-motion: reduce)').matches; }
 
-function platformSnapshot(){
-  return Object.freeze({
-    ios: isIOS(),
-    mobile: isMobile(),
-    standalone: isStandaloneApp(),
-    windowsPwa: isWindowsPWA(),
-    reducedMotion: reduceMotion(),
-    online: navigator.onLine
-  });
-}

@@ -1,10 +1,10 @@
 {
   "id": "./",
-  "name": "Organizador personal inteligente 6",
+  "name": "Organizador de trabajo",
   "short_name": "Organizador",
-  "description": "Planifica en web, captura y ejecuta en PWA. Inteligencia local, Firebase en tiempo real y experiencia minimalista.",
+  "description": "Control del flujo de trabajo: tareas, estados y seguimientos.",
   "lang": "es",
-  "start_url": "./?source=pwa&v=6.0.6",
+  "start_url": "./?source=pwa",
   "scope": "./",
   "display": "standalone",
   "display_override": [
@@ -52,7 +52,7 @@
       "name": "Nueva tarea",
       "short_name": "Nueva",
       "description": "Captura una tarea",
-      "url": "./?action=new&v=6.0.6",
+      "url": "./?action=new",
       "icons": [
         {
           "src": "icons/icon-192-v313.png",
@@ -64,7 +64,19 @@
       "name": "Modo Ahora",
       "short_name": "Ahora",
       "description": "Empezar la siguiente acción",
-      "url": "./?action=now&v=6.0.6",
+      "url": "./?action=now",
+      "icons": [
+        {
+          "src": "icons/icon-192-v313.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "En espera",
+      "short_name": "En espera",
+      "description": "Ver a quién toca reclamar",
+      "url": "./?action=waiting",
       "icons": [
         {
           "src": "icons/icon-192-v313.png",
@@ -76,7 +88,7 @@
       "name": "Buscar",
       "short_name": "Buscar",
       "description": "Buscar en Organizador",
-      "url": "./?action=search&v=6.0.6",
+      "url": "./?action=search",
       "icons": [
         {
           "src": "icons/icon-192-v313.png",

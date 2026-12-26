@@ -1,37 +1,47 @@
 'use strict';
 
-/* OPI Core · v6.0
-   Shared data contract and deterministic utilities. This file intentionally has
-   no UI or Firebase dependencies so it can be regression-tested in isolation. */
+/* Organizador · core
+   Constantes compartidas y utilidades deterministas (fechas, duraciones).
+   Sin dependencias de interfaz ni de Firebase para poder probarlo aislado. */
+
+const CACHE_VERSION = '7.0.0';
+const DATA_SCHEMA_VERSION = 7;
+const CLOUD_SCHEMA_VERSION = 7;
 
 const STORAGE_KEY = 'opi_tasks_v2';
 const LEGACY_STORAGE_KEY = 'opi_tasks_v1';
 const SETTINGS_KEY = 'opi_settings_v2';
 const EXTERNAL_EVENTS_KEY = 'opi_external_events_v2';
 const UI_KEY = 'opi_ui_v3';
-const CACHE_VERSION = '6.0.3';
 const SYNC_META_KEY = 'opi_sync_meta_v41';
-const CLOUD_BACKUP_PREFIX = 'opi_prefirebase_backup_v41_';
-const CLOUD_SCHEMA_VERSION = 6;
-const DATA_SCHEMA_VERSION = 6;
+const SYNC_BASE_KEY = 'opi_sync_base_v7';
+const LOCAL_BACKUPS_KEY = 'opi_local_backups_v7';
 const DATA_SCHEMA_KEY = 'opi_schema_version';
 const LEARNING_KEY = 'opi_learning_v50';
 const SECURITY_KEY = 'opi_security_v50';
-const FIREBASE_SDK_VERSION = '12.19.0';
-const UNDO_TIMEOUT_MS = 5000;
-const ACTION_LOCK_MS = 420;
-const SEARCH_DEBOUNCE_MS = 140;
 const DRAFT_KEY = 'opi_task_draft_v51';
 const ERROR_LOG_KEY = 'opi_error_log_v51';
 
-const DEFAULT_SETTINGS = { name: 'Angel', dailyCapacity: 450, haptics: true, weekendMode: true, theme: 'neutral', defaultProfile: 'normal', privacyMode: false, intelligentMode: true, bufferPercent: 15, maxHighPerDay: 2, workFreeWeekend: false, appearance: 'system' };
-const DEFAULT_UI = { focus: { date: '', ids: [] }, gestureUses: 0, celebratedDate: '', reminderNotified: {}, tightDayDate: '', dayProfileDate: '', dayProfile: 'normal', activeNowTaskId: '', activeNowStartedAt: '', lastOpenedDate: '', lastOpenedAt: '', recoveryPendingDays: 0, commandKnown: false, planningWeekStart: '', smartList: '', advancedTaskOpen: false, onboardingLevel: 0, lastAutoBackupAt: '', weekendPlanning: { selectedDate: '', active: false }, workFocus: { enabled: false, start: '09:00', end: '17:00', overrideDate: '' }, keyboardShortcutsLocked: false, lowEnergyDate: '', daySignals: {}, dayClosedDate: '' };
-const DEFAULT_LEARNING = { durationSamples: [], decisions: [], completionHours: {}, lastInsightAt: '', categoryHints: {}, contextStats: {}, weeklySnapshots: [], pauseReasons: {}, taskTemplates: {}, correctionHints: {}, actualSessions: [], adaptationEvents: [] };
-const DEFAULT_SECURITY = { enabled: false, pinHash: '', biometricCredentialId: '' };
-const CATEGORY_LABELS = { work: 'Trabajo', personal: 'Vida personal / vivienda', study: 'Estudios' };
-const CATEGORY_SHORT = { work: 'Trabajo', personal: 'Personal', study: 'Estudios' };
+const UNDO_TIMEOUT_MS = 5000;
+const ACTION_LOCK_MS = 420;
+const SEARCH_DEBOUNCE_MS = 140;
+const TRASH_RETENTION_DAYS = 30;
+
+const DEFAULT_AREAS = [
+  { id: 'incidencias', name: 'Incidencias', color: 'red' },
+  { id: 'rutas', name: 'Rutas y técnicos', color: 'blue' },
+  { id: 'clientes', name: 'Clientes', color: 'violet' },
+  { id: 'coordinacion', name: 'Coordinación interna', color: 'teal' },
+  { id: 'administracion', name: 'Administración', color: 'amber' }
+];
+const AREA_COLORS = ['red', 'blue', 'violet', 'teal', 'amber', 'green', 'pink', 'slate'];
+const MAX_AREAS = 12;
+
+const DEFAULT_SETTINGS = { name: '', dailyCapacity: 450, workStart: '08:00', workEnd: '18:00', haptics: true, theme: 'neutral', defaultProfile: 'normal', privacyMode: false, sensitiveGuard: true, intelligentMode: true, bufferPercent: 15, maxHighPerDay: 2, workFreeWeekend: true, appearance: 'system', areas: DEFAULT_AREAS };
+const DEFAULT_UI = { focus: { date: '', ids: [] }, gestureUses: 0, celebratedDate: '', reminderNotified: {}, tightDayDate: '', dayProfileDate: '', dayProfile: 'normal', activeNowTaskId: '', activeNowStartedAt: '', lastOpenedDate: '', lastOpenedAt: '', recoveryPendingDays: 0, planningWeekStart: '', flowMode: 'board', areaFilter: '', weekendPlanning: { selectedDate: '', active: false }, keyboardShortcutsLocked: false, lowEnergyDate: '', daySignals: {}, dayClosedDate: '' };
+const DEFAULT_LEARNING = { durationSamples: [], decisions: [], completionHours: {}, categoryHints: {}, weeklySnapshots: [], pauseReasons: {}, actualSessions: [], adaptationEvents: [] };
+const DEFAULT_SECURITY = { enabled: false, pinHash: '', pinSalt: '', pinIterations: 0, failedAttempts: 0, lockedUntil: 0, biometricCredentialId: '' };
 const PRIORITY_LABELS = { low: 'Baja', medium: 'Media', high: 'Alta' };
-const ENERGY_LABELS = { low: 'Baja', normal: 'Normal', high: 'Alta' };
 
 function deepClone(value) { return JSON.parse(JSON.stringify(value)); }
 function uid() { return crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`; }
@@ -70,3 +80,15 @@ function weekdayName(iso) { return new Intl.DateTimeFormat('es-ES',{weekday:'lon
 function dayDistance(iso) { if (!iso) return Infinity; return Math.round((parseISODate(iso)-parseISODate(todayISO()))/86400000); }
 function parseTimeMinutes(time) { if (!time || !/^\d{2}:\d{2}$/.test(time)) return null; const [h,m]=time.split(':').map(Number); return h*60+m; }
 function minutesToTime(value) { const n=Math.max(0,Math.min(1439,Math.round(value))); return `${String(Math.floor(n/60)).padStart(2,'0')}:${String(n%60).padStart(2,'0')}`; }
+function isValidISODate(iso) {
+  if (typeof iso !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return false;
+  const d = parseISODate(iso);
+  return !Number.isNaN(d.getTime()) && toISO(d) === iso;
+}
+function isWeekendDate(iso) { const d = parseISODate(iso); return Boolean(d) && [0, 6].includes(d.getDay()); }
+function addWorkdays(iso, n) {
+  let date = iso, left = n;
+  while (left > 0) { date = addDays(date, 1); if (!isWeekendDate(date)) left--; }
+  return date;
+}
+function plainText(value) { return String(value || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }

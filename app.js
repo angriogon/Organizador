@@ -578,16 +578,25 @@ function renderTaskItem(task) {
   </article>`;
 }
 
+/* Líneas (tareas o «+N») que caben en un día. En escritorio la rejilla mide lo que deja la
+   ventana, así que se calcula; la altura no depende del contenido (ver desktop.css). */
+function calendarSlots(weeks){
+  const height=els.calendarGrid.clientHeight;
+  if(!height||!matchMedia('(min-width:761px) and (min-height:560px)').matches)return 4;
+  return Math.max(1,Math.floor((height/weeks-37)/23));
+}
+// Cubre también la primera apertura: al pintar, la vista aún está oculta y no se puede medir.
+if('ResizeObserver' in window)new ResizeObserver(()=>requestAnimationFrame(renderCalendar)).observe(els.calendarGrid);
 function renderCalendar() {
   if(state.route!=='calendar') return;
   const cursor=state.calendarCursor;
   els.calendarMonthTitle.textContent=new Intl.DateTimeFormat('es-ES',{month:'long',year:'numeric'}).format(cursor).replace(/^./,c=>c.toUpperCase());
   const first=new Date(cursor.getFullYear(),cursor.getMonth(),1),last=new Date(cursor.getFullYear(),cursor.getMonth()+1,0),offset=(first.getDay()+6)%7,total=Math.ceil((offset+last.getDate())/7)*7,start=new Date(first);start.setDate(first.getDate()-offset);
-  const cells=[];
+  const cells=[],slots=calendarSlots(total/7);
   for(let i=0;i<total;i++){
     const date=new Date(start);date.setDate(start.getDate()+i);const iso=toISO(date),inMonth=date.getMonth()===cursor.getMonth();
-    const items=getCalendarItems(iso);
-    cells.push(`<div class="calendar-day ${inMonth?'':'outside'} ${iso===todayISO()?'today':''} ${iso===state.calendarSelectedDate?'selected':''}" data-calendar-date="${iso}"><button class="day-number" data-calendar-date="${iso}">${date.getDate()}</button><div class="calendar-events">${items.slice(0,3).map(i=>`<button class="calendar-event area-${i.color} ${i.completed?'completed':''}" ${i.type==='task'?`data-open-task="${i.id}"`:''} title="${escapeHTML(i.title)}">${escapeHTML(i.title)}</button>`).join('')}${items.length>3?`<span class="more-events">+${items.length-3}</span>`:''}</div></div>`);
+    const items=getCalendarItems(iso),shown=items.length>slots?Math.max(0,slots-1):items.length;
+    cells.push(`<div class="calendar-day ${inMonth?'':'outside'} ${iso===todayISO()?'today':''} ${iso===state.calendarSelectedDate?'selected':''}" data-calendar-date="${iso}"><button class="day-number" data-calendar-date="${iso}">${date.getDate()}</button><div class="calendar-events">${items.slice(0,shown).map(i=>`<button class="calendar-event area-${i.color} ${i.completed?'completed':''}" ${i.type==='task'?`data-open-task="${i.id}"`:''} title="${escapeHTML(i.title)}">${escapeHTML(i.title)}</button>`).join('')}${items.length>shown?`<span class="more-events">+${items.length-shown}</span>`:''}</div></div>`);
   }
   els.calendarGrid.innerHTML=cells.join('');
   els.calendarLegend.innerHTML=state.settings.areas.map(a=>`<span><i class="dot area-${a.color}"></i>${escapeHTML(a.name)}</span>`).join('')+'<span><i class="dot area-external"></i>Agenda</span>';
@@ -1602,7 +1611,7 @@ window.addEventListener('online',()=>{updateSyncUI();if(isCloudConfigured()&&!st
 window.addEventListener('offline',()=>{state.sync.fresh=false;updateSyncUI();});
 
 
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=7.1.1',{updateViaCache:'none'}).then(reg=>{reg.update().catch(()=>{});reg.addEventListener('updatefound',()=>{const worker=reg.installing;if(!worker)return;worker.addEventListener('statechange',()=>{if(worker.state==='installed'&&navigator.serviceWorker.controller)toast('Actualización preparada. Se aplicará al volver a abrir.',{duration:4200});});});}).catch(error=>{logClientError('service-worker',error);console.warn('Service worker:',error);}));}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=7.2.0',{updateViaCache:'none'}).then(reg=>{reg.update().catch(()=>{});reg.addEventListener('updatefound',()=>{const worker=reg.installing;if(!worker)return;worker.addEventListener('statechange',()=>{if(worker.state==='installed'&&navigator.serviceWorker.controller)toast('Actualización preparada. Se aplicará al volver a abrir.',{duration:4200});});});}).catch(error=>{logClientError('service-worker',error);console.warn('Service worker:',error);}));}
 
 function initCompactSettings(){
   const sheet=document.querySelector('.settings-sheet');
@@ -1637,6 +1646,7 @@ function initCompactSettings(){
   const takeControl=(id)=>{const el=document.getElementById(id);if(!el)return null;return el.closest('.field,.toggle-row')||el;};
   const appearanceNodes=[takeControl('settingsTheme'),takeControl('settingsAppearance')].filter(Boolean);
   const privacyNode=[takeControl('settingsSensitiveGuard'),takeControl('settingsPrivacyMode')];
+  [...appearanceNodes,...privacyNode].forEach(node=>node?.remove());
 
   const index=document.createElement('div');index.className='settings-index';index.setAttribute('aria-label','Categorías de ajustes');
   const detail=document.createElement('div');detail.className='settings-detail';detail.hidden=true;
@@ -1661,6 +1671,8 @@ function initCompactSettings(){
   if(actions)form.insertBefore(index,actions); else form.appendChild(index);
   form.insertBefore(detail,actions||null);
 
+  // Con sitio (Windows) se ven a la vez las categorías y su contenido; en móvil, una cosa u otra.
+  const twoPane=matchMedia('(min-width:761px)');
   const refreshSummaries=()=>groups.forEach(g=>{const row=index.querySelector(`[data-settings-target="${g.id}"] small`);if(row)row.textContent=g.summary();});
   const openGroup=id=>{
     const g=groups.find(x=>x.id===id);if(!g)return;
@@ -1668,14 +1680,16 @@ function initCompactSettings(){
     g.nodes.filter(Boolean).forEach(node=>{node.hidden=false;node.classList.add('settings-detail-section');detailBody.appendChild(node);});
     detail.querySelector('.settings-detail-kicker').textContent='AJUSTES';
     detail.querySelector('.settings-detail-title').textContent=g.title;
-    index.hidden=true;detail.hidden=false;form.classList.add('settings-detail-open');
-    detailBody.scrollTop=0;
+    index.querySelectorAll('.settings-index-row').forEach(row=>row.setAttribute('aria-current',String(row.dataset.settingsTarget===id)));
+    index.hidden=!twoPane.matches;detail.hidden=false;form.classList.add('settings-detail-open');
+    detail.scrollTop=0;
   };
   const closeGroup=()=>{detail.hidden=true;index.hidden=false;form.classList.remove('settings-detail-open');refreshSummaries();form.scrollTop=0;};
   index.addEventListener('click',e=>{const row=e.target.closest('.settings-index-row');if(row)openGroup(row.dataset.settingsTarget);});
   detail.querySelector('.settings-back').addEventListener('click',closeGroup);
   form.addEventListener('change',refreshSummaries);
-  form.addEventListener('settings:open',event=>{closeGroup();if(event.detail)openGroup(event.detail);});
+  form.addEventListener('settings:open',event=>{closeGroup();const id=event.detail||(twoPane.matches?'day':'');if(id)openGroup(id);});
+  twoPane.addEventListener('change',()=>{if(detail.hidden){if(twoPane.matches)openGroup('day');}else index.hidden=!twoPane.matches;});
 }
 function auditCapabilities(){
   if(els.taskVoiceBtn&&!('SpeechRecognition'in window)&&!('webkitSpeechRecognition'in window))els.taskVoiceBtn.hidden=true;

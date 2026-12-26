@@ -1,4 +1,4 @@
-# Arquitectura · 7.1
+# Arquitectura · 7.2
 
 Scripts clásicos cargados en orden por `index.html`. Sin compilación a propósito: GitHub Pages sirve la raíz de `main` y publicar es subir archivos.
 
@@ -9,10 +9,11 @@ Scripts clásicos cargados en orden por `index.html`. Sin compilación a propós
 | `privacy.js` | Detección de datos sensibles, PIN, CSV seguro | No |
 | `parser.js` | Texto libre → tarea | No |
 | `sync-core.js` | Decide qué versión gana (función pura) | No |
-| `platform.js` | Diferencias iOS / Windows y corrección de altura en iPhone (`--ios-gap`) | Sí |
+| `platform.js` | Diferencias iOS / Windows y altura completa en iPhone (`html.ios-app`) | Sí |
 | `sync.js` | Firebase: leer, escribir, cuenta, conflictos | Sí |
 | `flow-ui.js` | Tablero, En espera, áreas, avisos | Sí |
 | `home.js` | Inicio (solo lectura) | Sí |
+| `desktop.css` | Pantallas anchas: Ajustes a dos paneles y calendario a medida de la ventana | Sí |
 | `app.js` | Resto de la interfaz, planificación y arranque | Sí |
 | `sw.js` | Modo sin conexión | — |
 | `vendor/` | SDK de Firebase alojado aquí, sin CDN | — |

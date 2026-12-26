@@ -46,12 +46,13 @@
   .nav-item{font-size:11px}
 }
 
-/* iOS con barra de estado translúcida: la zona útil que declara termina antes que la
-   pantalla y todo lo fijo abajo queda flotando. --ios-gap es ese desfase, medido en
-   platform.js; vale 0 donde no ocurre. */
-@media(max-width:760px){
-  .side-nav{bottom:calc(-1*var(--ios-gap,0px))}
-  .fab-wrap{bottom:calc(var(--nav-h) + var(--safe-bottom) + 14px - var(--ios-gap,0px))}
-  .toast,.undo-bar{bottom:calc(var(--nav-h) + var(--safe-bottom) + 76px - var(--ios-gap,0px))!important}
-  .modal-layer,.now-mode{bottom:calc(-1*var(--ios-gap,0px))}
+/* iPhone instalada con barra de estado translúcida: iOS crea la ventana con una barra de
+   estado menos de alto y no pinta nada por debajo. Solo la agranda si el documento pide la
+   pantalla entera, y eso es 100vh: 100dvh y 100% ya vienen recortados. No intentes bajar
+   los elementos fijos con un margen negativo: salen cortados. */
+@media (display-mode:standalone),(display-mode:fullscreen){
+  html{height:100vh}
+  body{min-height:100vh}
 }
+html.ios-app{height:100vh}
+html.ios-app body{min-height:100vh}

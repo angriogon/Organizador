@@ -170,15 +170,58 @@ test('Inicio: citas por hora, después vencidas y en curso; nada en espera; sin 
   await done();
 });
 
-test('iPhone instalada: el menú llega al borde inferior aunque iOS recorte la altura', { concurrency: true }, async () => {
+test('iPhone instalada: pide la pantalla entera y nada fijo se sale de la zona visible', { concurrency: true }, async () => {
   const context = await browser.newContext({ viewport: { width: 393, height: 793 }, screen: { width: 393, height: 852 }, hasTouch: true, isMobile: true, serviceWorkers: 'block',
     userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15' });
   const page = await context.newPage();
   await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'standalone', { get: () => true }));
   await page.goto(url);
-  await page.waitForFunction(() => getComputedStyle(document.documentElement).getPropertyValue('--ios-gap') === '59px');
-  assert.equal(await page.evaluate(() => Math.round(document.querySelector('.side-nav').getBoundingClientRect().bottom)), 852);
+  await page.waitForSelector('html.ios-app');
+  // iOS no pinta por debajo de su ventana: el menú tiene que acabar justo en ella, también cuando crece.
+  for (const height of [793, 852]) {
+    await page.setViewportSize({ width: 393, height });
+    const box = await page.evaluate(() => {
+      const nav = document.querySelector('.side-nav').getBoundingClientRect(), label = document.querySelector('.side-nav .nav-item').getBoundingClientRect();
+      return { nav: Math.round(nav.bottom), label: label.bottom, html: document.documentElement.getBoundingClientRect().height };
+    });
+    assert.equal(box.nav, height);
+    assert.ok(box.label <= height);
+    assert.equal(box.html, height);
+  }
   await context.close();
+});
+
+test('Windows: el calendario cabe en la ventana sin scroll ni tareas cortadas', { concurrency: true }, async () => {
+  const today = new Date().toLocaleDateString('sv');
+  const tasks = Array.from({ length: 9 }, (_, i) => ({ id: `c${i}`, title: `Tarea ${i}`, status: 'todo', createdAt: '2026-01-01T08:00:00.000Z', scheduledDate: today }));
+  const { page, done } = await open({ tasks });
+  await page.click('.nav-item[data-route="calendar"]');
+  // 43 px: margen de la ventana (22) y de la tarjeta (21). Más sería hueco sin usar; menos, contenido cortado.
+  for (const [width, height] of [[1920, 990], [1366, 650], [1024, 768], [800, 600]]) {
+    await page.setViewportSize({ width, height });
+    await page.waitForFunction(() => {
+      const day = document.querySelector('.calendar-day.today'), more = day.querySelector('.more-events'), box = day.getBoundingClientRect();
+      return document.documentElement.scrollHeight <= innerHeight && Math.abs(innerHeight - document.querySelector('#calendarGrid').getBoundingClientRect().bottom - 43) < 3
+        && more && more.getBoundingClientRect().bottom <= box.bottom + 1
+        && day.querySelectorAll('.calendar-event').length + Number(more.textContent) === 9;
+    }, null, { timeout: 4000 });
+  }
+  await done();
+});
+
+test('Windows: Ajustes muestra categorías y contenido a la vez', { concurrency: true }, async () => {
+  const { page, done } = await open();
+  await page.click('.nav-settings');
+  assert.ok(await page.isVisible('.settings-index') && await page.isVisible('#settingsName'));
+  assert.ok(!await page.isVisible('#settingsPrivacyMode'));
+  await page.fill('#settingsName', 'Ana');
+  await page.click('[data-settings-target="privacy"]');
+  assert.ok(await page.isVisible('.settings-index') && await page.isVisible('#settingsPrivacyMode'));
+  await page.check('#settingsPrivacyMode');
+  await page.click('#settingsForm .sheet-actions .primary-btn');
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('opi_settings_v2')));
+  assert.equal(saved.name, 'Ana'); assert.equal(saved.privacyMode, true);
+  await done();
 });
 
 test('móvil: sin desbordes horizontales en ninguna vista', { concurrency: true }, async () => {

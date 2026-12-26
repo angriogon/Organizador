@@ -2,11 +2,11 @@
 
 /* Al publicar una versión nueva, cambia VERSION aquí, en core.js y en index.html.
    `npm test` comprueba que las tres coinciden y que existe cada archivo de la lista. */
-const VERSION = '7.1.1';
+const VERSION = '7.2.0';
 const CACHE_NAME = `opi-v${VERSION}-shell`;
 const APP_SHELL = [
   './', './index.html',
-  ...['styles.css', 'flow.css', 'home.css', 'config.js', 'core.js', 'platform.js', 'model.js', 'privacy.js', 'parser.js', 'sync-core.js', 'sync.js', 'flow-ui.js', 'home.js', 'app.js', 'manifest.webmanifest',
+  ...['styles.css', 'flow.css', 'home.css', 'desktop.css', 'config.js', 'core.js', 'platform.js', 'model.js', 'privacy.js', 'parser.js', 'sync-core.js', 'sync.js', 'flow-ui.js', 'home.js', 'app.js', 'manifest.webmanifest',
     'vendor/firebase-app-compat.js', 'vendor/firebase-auth-compat.js', 'vendor/firebase-firestore-compat.js'].map(file => `./${file}?v=${VERSION}`),
   './favicon-v313.ico', './icons/favicon-32-v313.png', './icons/favicon-64-v313.png', './icons/icon-192-v313.png', './icons/icon-512-v313.png',
   './icons/icon-192-maskable-v313.png', './icons/icon-512-maskable-v313.png', './icons/apple-touch-icon-v313.png'

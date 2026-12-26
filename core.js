@@ -4,7 +4,7 @@
    Constantes compartidas y utilidades deterministas (fechas, duraciones).
    Sin dependencias de interfaz ni de Firebase para poder probarlo aislado. */
 
-const CACHE_VERSION = '7.1.0';
+const CACHE_VERSION = '7.1.1';
 const DATA_SCHEMA_VERSION = 7;
 const CLOUD_SCHEMA_VERSION = 7;
 

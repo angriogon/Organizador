@@ -4,7 +4,7 @@
    Constantes compartidas y utilidades deterministas (fechas, duraciones).
    Sin dependencias de interfaz ni de Firebase para poder probarlo aislado. */
 
-const CACHE_VERSION = '7.0.0';
+const CACHE_VERSION = '7.1.0';
 const DATA_SCHEMA_VERSION = 7;
 const CLOUD_SCHEMA_VERSION = 7;
 
@@ -38,7 +38,7 @@ const AREA_COLORS = ['red', 'blue', 'violet', 'teal', 'amber', 'green', 'pink', 
 const MAX_AREAS = 12;
 
 const DEFAULT_SETTINGS = { name: '', dailyCapacity: 450, workStart: '08:00', workEnd: '18:00', haptics: true, theme: 'neutral', defaultProfile: 'normal', privacyMode: false, sensitiveGuard: true, intelligentMode: true, bufferPercent: 15, maxHighPerDay: 2, workFreeWeekend: true, appearance: 'system', areas: DEFAULT_AREAS };
-const DEFAULT_UI = { focus: { date: '', ids: [] }, gestureUses: 0, celebratedDate: '', reminderNotified: {}, tightDayDate: '', dayProfileDate: '', dayProfile: 'normal', activeNowTaskId: '', activeNowStartedAt: '', lastOpenedDate: '', lastOpenedAt: '', recoveryPendingDays: 0, planningWeekStart: '', flowMode: 'board', areaFilter: '', weekendPlanning: { selectedDate: '', active: false }, keyboardShortcutsLocked: false, lowEnergyDate: '', daySignals: {}, dayClosedDate: '' };
+const DEFAULT_UI = { focus: { date: '', ids: [] }, gestureUses: 0, reminderNotified: {}, dayProfileDate: '', dayProfile: 'normal', activeNowTaskId: '', activeNowStartedAt: '', lastOpenedDate: '', lastOpenedAt: '', recoveryPendingDays: 0, planningWeekStart: '', flowMode: 'board', areaFilter: '', weekendPlanning: { selectedDate: '', active: false }, keyboardShortcutsLocked: false, daySignals: {}, dayClosedDate: '' };
 const DEFAULT_LEARNING = { durationSamples: [], decisions: [], completionHours: {}, categoryHints: {}, weeklySnapshots: [], pauseReasons: {}, actualSessions: [], adaptationEvents: [] };
 const DEFAULT_SECURITY = { enabled: false, pinHash: '', pinSalt: '', pinIterations: 0, failedAttempts: 0, lockedUntil: 0, biometricCredentialId: '' };
 const PRIORITY_LABELS = { low: 'Baja', medium: 'Media', high: 'Alta' };

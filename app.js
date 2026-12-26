@@ -56,11 +56,8 @@ const state = {
   calendarCursor: startOfMonth(new Date()),
   calendarSelectedDate: todayISO(),
   googleAccessToken: null,
-  quickMode: null,
-  lowEnergyMode: false,
   nowTaskId: null,
   nowQueue: [],
-  sequenceCandidateIds: [],
   pendingSnoozeReason: 'time',
   undo: null,
   undoStack: [],
@@ -89,7 +86,7 @@ const state = {
 };
 
 const ids = [
-  'currentDate','pageTitle','capacityRing','homeView','tasksView','calendarView','planningView','planningInsight','planningWeekBoard','planningWeekLabel','planningPrevWeekBtn','planningNextWeekBtn','planningThisWeekBtn','weekendPlanBtn','riskList','smartLists','outcomeList','premiumInsight','yearHeatmap','planningBalanceBtn','planningCleanBtn','newOutcomeBtn','homeCard','greeting','adaptiveLine','loadEmoji','loadPercent','loadStatus','capacityContext','dayProfileBtn','dayProfileLabel','loadBar','focusHeadingText','focusProgress','topThreeList','startNextBtn','lowEnergyBtn','tightDayBtn','smartRecommendation','miniAgendaText','miniAgendaOpen','gapChips','gestureHint','smartResults','smartResultsTitle','contextGroupSummary','smartTaskList','sequenceStartBtn','categoryTaskList','categoryEmpty','flowBoard','flowAreaChips','taskFilterGroup','waitingView','waitingAreaChips','waitingList','waitingNavCount','flowStrip','followUpBlock','calendarLegend','areaEditor','appShell','calendarMonthTitle','calendarGrid','calendarWeekStrip','weekCapacityStrip','dayAgendaTitle','dayAgendaLoad','dayAgendaList','contextIsland','fab','fabMenu','taskSheet','taskForm','taskSheetKicker','taskSheetTitle','taskEditId','taskTitle','taskArea','taskDuration','taskScheduledDate','taskScheduledTime','taskDeadline','taskRecurrence','taskPriority','taskEnergy','taskTodayPriority','taskNonNegotiable','taskProject','taskOutcome','taskDependsOn','taskContext','taskAdvancedToggle','taskAdvancedFields','taskDateCycle','taskPriorityCycle','taskVoiceBtn','quickVoiceBtn','taskHistoryBtn','taskCapacityPreview','quickSheet','quickForm','quickTaskInput','reminderSheet','reminderForm','reminderTitle','reminderDate','reminderTime','reminderArea','actionSheet','actionSheetContent','settingsSheet','settingsForm','settingsName','settingsCapacity','settingsHaptics','settingsWorkStart','settingsWorkEnd','settingsSensitiveGuard','notificationsBtn','notificationsStatus','localBackupsBtn','settingsTheme','settingsDefaultProfile','settingsPrivacyMode','settingsIntelligentMode','settingsBuffer','settingsMaxHigh','settingsWorkFreeWeekend','settingsAppearance','openTrashBtn','exportCsvBtn','autoBackupBtn','syncIssueBadge','keyboardLockBtn','syncStateDot','syncAccountStatus','syncDeviceStatus','syncAuthPanel','syncEmail','syncPassword','syncSignInBtn','syncCreateBtn','syncResetBtn','syncSignedPanel','syncNowBtn','syncSignOutBtn','googleSyncStatus','icsFileInput','installAppBtn','installAppStatus','localLockBtn','localLockStatus','biometricSetupBtn','biometricStatus','localBiometricBtn','exportBackupBtn','importBackupBtn','backupFileInput','resetAppBtn','nowMode','nowTaskTitle','nowTaskMeta','nowCompleteBtn','nowPauseBtn','nowSnoozeBtn','nowNextBtn','nowMoreBtn','privacyCurtain','localLockScreen','localLockPin','localUnlockBtn','localLockError','undoBar','undoText','undoBtn','toast'
+  'currentDate','homeDone','homeAgenda','homeFollowUps','homeCols','pageTitle','homeView','tasksView','calendarView','planningView','planningInsight','planningWeekBoard','planningWeekLabel','planningPrevWeekBtn','planningNextWeekBtn','planningThisWeekBtn','weekendPlanBtn','riskList','smartLists','outcomeList','premiumInsight','yearHeatmap','planningBalanceBtn','planningCleanBtn','newOutcomeBtn','categoryTaskList','categoryEmpty','flowBoard','flowAreaChips','taskFilterGroup','waitingView','waitingAreaChips','waitingList','waitingNavCount','flowStrip','followUpBlock','calendarLegend','areaEditor','appShell','calendarMonthTitle','calendarGrid','calendarWeekStrip','weekCapacityStrip','dayAgendaTitle','dayAgendaLoad','dayAgendaList','fab','fabMenu','taskSheet','taskForm','taskSheetKicker','taskSheetTitle','taskEditId','taskTitle','taskArea','taskDuration','taskScheduledDate','taskScheduledTime','taskDeadline','taskRecurrence','taskPriority','taskEnergy','taskTodayPriority','taskNonNegotiable','taskProject','taskOutcome','taskDependsOn','taskContext','taskAdvancedToggle','taskAdvancedFields','taskDateCycle','taskPriorityCycle','taskVoiceBtn','quickVoiceBtn','taskHistoryBtn','taskCapacityPreview','quickSheet','quickForm','quickTaskInput','reminderSheet','reminderForm','reminderTitle','reminderDate','reminderTime','reminderArea','actionSheet','actionSheetContent','settingsSheet','settingsForm','settingsName','settingsCapacity','settingsHaptics','settingsWorkStart','settingsWorkEnd','settingsSensitiveGuard','notificationsBtn','notificationsStatus','localBackupsBtn','settingsTheme','settingsDefaultProfile','settingsPrivacyMode','settingsIntelligentMode','settingsBuffer','settingsMaxHigh','settingsWorkFreeWeekend','settingsAppearance','openTrashBtn','exportCsvBtn','autoBackupBtn','syncIssueBadge','keyboardLockBtn','syncStateDot','syncAccountStatus','syncDeviceStatus','syncAuthPanel','syncEmail','syncPassword','syncSignInBtn','syncCreateBtn','syncResetBtn','syncSignedPanel','syncNowBtn','syncSignOutBtn','googleSyncStatus','icsFileInput','installAppBtn','installAppStatus','localLockBtn','localLockStatus','biometricSetupBtn','biometricStatus','localBiometricBtn','exportBackupBtn','importBackupBtn','backupFileInput','resetAppBtn','nowMode','nowTaskTitle','nowTaskMeta','nowCompleteBtn','nowPauseBtn','nowSnoozeBtn','nowNextBtn','nowMoreBtn','privacyCurtain','localLockScreen','localLockPin','localUnlockBtn','localLockError','undoBar','undoText','undoBtn','toast'
 ];
 const els = Object.fromEntries(ids.map(id => [id, document.getElementById(id)]));
 
@@ -161,14 +158,14 @@ function adeMedian(values){
 function adeConfidence(sampleCount){return sampleCount>=10?'high':sampleCount>=4?'medium':'low';}
 function getDaySignals(date=todayISO()){
   const saved=(state.ui.daySignals||{})[date]||{};
-  return {lowEnergy:Boolean(saved.lowEnergy||state.ui.lowEnergyDate===date),tight:Boolean(saved.tight||state.ui.tightDayDate===date),closed:Boolean(saved.closed||state.ui.dayClosedDate===date),absence:Boolean(saved.absence)};
+  return {closed:Boolean(saved.closed||state.ui.dayClosedDate===date),absence:Boolean(saved.absence)};
 }
 function setDaySignal(date,key,value=true){
   state.ui.daySignals=state.ui.daySignals||{};const row={...(state.ui.daySignals[date]||{})};row[key]=Boolean(value);row.updatedAt=new Date().toISOString();state.ui.daySignals[date]=row;
   const keys=Object.keys(state.ui.daySignals).sort();while(keys.length>45){delete state.ui.daySignals[keys.shift()];}
   saveUI();
 }
-function isAnomalousDay(date=todayISO()){const s=getDaySignals(date);return s.lowEnergy||s.tight||s.absence;}
+function isAnomalousDay(date=todayISO()){const s=getDaySignals(date);return s.absence;}
 function getHistoricalCapacityFactor(){
   const rows=(state.learning.weeklySnapshots||[]).filter(x=>x.kind==='day-outcome'&&!x.anomalous&&Number(x.plannedMinutes)>0&&Number(x.completedMinutes)>=0).slice(-21);
   if(rows.length<4)return 1;const ratios=rows.map(x=>Math.max(.45,Math.min(1.15,Number(x.completedMinutes)/Number(x.plannedMinutes))));
@@ -185,8 +182,6 @@ function getDayCapacity(date) {
   let base=Math.max(60, Number(state.settings.dailyCapacity||450)-getBusyMinutes(date));
   base*=profileMultiplier(date);
   if(state.settings.intelligentMode)base*=getHistoricalCapacityFactor();
-  if(getDaySignals(date).lowEnergy)base*=.82;
-  if(state.ui.tightDayDate===date||getDaySignals(date).tight)base*=.65;
   const buffer=Math.max(0,Math.min(35,Number(state.settings.bufferPercent||0)))/100;
   if(state.settings.intelligentMode)base*=1-buffer;
   return Math.max(45,Math.round(base));
@@ -237,12 +232,6 @@ function getDayLoad(date, extraMinutes=0, excludeTaskId=null) {
   const capacity=getDayCapacity(date);
   return { planned, mental, capacity, percent: Math.round((mental/Math.max(1,capacity))*100), busy:getBusyMinutes(date), executedMinutes };
 }
-function loadStatus(percent) {
-  if (percent <= 35) return {label:'Día ligero',short:'Ligero',emoji:'😌',level:'light'};
-  if (percent <= 70) return {label:'Equilibrado',short:'Equilibrado',emoji:'🙂',level:'balanced'};
-  if (percent <= 100) return {label:'Cargado',short:'Cargado',emoji:'😅',level:'busy'};
-  return {label:'Sobrecargado',short:'Sobrecargado',emoji:'🫠',level:'over'};
-}
 function isTaskBlocked(task){
   if(!task?.dependsOnId)return false;const dep=state.tasks.find(t=>t.id===task.dependsOnId);
   return Boolean(dep && !dep.completedAt && !dep.deletedAt && !dep.archivedAt);
@@ -259,7 +248,6 @@ function getTemporalPriority(task,atDate=todayISO()){
   const created=(task.createdAt||'').slice(0,10);if(created){const age=Math.max(0,Math.round((parseISODate(today)-parseISODate(created))/86400000));parts.age=Math.min(18,Math.floor(age/7)*2);score+=parts.age;}
   if(predictedDuration(task)<=30)score+=6;if(task.recurrence!=='none')score+=2;
   const success=(state.learning.completionHours||{})[task.area||'work'];if(Array.isArray(success)&&success.length>=3){const avg=success.slice(-12).reduce((a,b)=>a+b,0)/Math.min(12,success.length);if(Math.abs(hour-avg)<=2){parts.context+=8;score+=8;}}
-  if(state.lowEnergyMode||getDaySignals(today).lowEnergy){if(task.energy==='low')score+=24;else if(task.energy==='high')score-=22;}
   if(task.lastDecisionReason==='energy'&&hour>=19)score-=10;const preferred=contextFromTask(task);if(preferred==='focus'&&hour>=8&&hour<=12)score+=5;
   return {score,parts};
 }
@@ -304,8 +292,6 @@ function considerTaskForFocus(task) {
   const lowest=replaceable[0];
   if(lowest&&taskScore(task)>taskScore(lowest)+10){state.ui.focus.ids=state.ui.focus.ids.map(id=>id===lowest.id?task.id:id);saveUI();}
 }
-function focusDoneCount() { return getFocusTasks().filter(t=>t.completedAt).length; }
-function getImportantTasks() { return activeTasks().filter(t=>isOverdueDeadline(t)||t.deadline===todayISO()).sort((a,b)=>taskScore(b)-taskScore(a)); }
 
 function findNextGap(task,startDate=addDays(todayISO(),1)) {
   for(let i=0;i<28;i++){
@@ -373,13 +359,6 @@ function getAgendaItems(date) {
   const events=state.externalEvents.filter(e=>e.date===date).map(e=>{ const m=externalStartMinutes(e); return {id:e.id,type:'external',title:e.title,color:'external',time:m===null?'Todo el día':minutesToTime(m),minutes:m===null?9999:m,completed:false}; });
   return [...tasks,...events].sort((a,b)=>a.minutes-b.minutes||a.title.localeCompare(b.title));
 }
-function getMiniAgendaText() {
-  const items=getAgendaItems(todayISO());
-  const now=new Date().getHours()*60+new Date().getMinutes();
-  const upcoming=items.filter(i=>i.minutes===9999 || i.minutes>=now-10).slice(0,2);
-  if(!upcoming.length) return state.externalEvents.length || items.length ? 'Agenda despejada' : 'Sin eventos conectados';
-  return upcoming.map(i=>`${i.time} ${i.title}`).join(' · ');
-}
 function getCurrentContext(){
   const active=state.ui.activeNowTaskId&&state.tasks.find(t=>t.id===state.ui.activeNowTaskId&&!t.completedAt);
   return active?contextFromTask(active):'';
@@ -416,17 +395,6 @@ function getRecoverySummary(){
   return {important,movable,stale};
 }
 function getStaleTasks(){return actionableTasks().filter(t=>{const age=Math.max(0,-dayDistance((t.createdAt||'').slice(0,10)));return (age>=14&&t.snoozeCount>=3)||age>=35;}).sort((a,b)=>b.snoozeCount-a.snoozeCount);}
-function getRecommendation() {
-  const decision=getADEDecision(),today=decision.day;
-  if(decision.intervention?.type==='space'){const i=decision.intervention;return {type:'space',className:'danger',text:`El plan ya no cabe · mover ${i.moves.length} → ${i.after}%`,action:'Ajustar',reason:i.reasons.join(' · ')};}
-  if(state.ui.recoveryPendingDays>=3){const r=getRecoverySummary();if(r.important.length||r.movable.length||r.stale.length)return {type:'recovery',className:'warning',text:`Volver sin agobios · ${r.important.length} importantes`,action:'Ordenar',reason:'Prioriza lo importante antes de recuperar el resto.'};}
-  const important=getImportantTasks(),overdue=important.filter(isOverdueDeadline);if(overdue.length)return {type:'overdue',className:'warning',text:`⏰ ${overdue.length} ${overdue.length===1?'tarea vencida':'tareas vencidas'}`,action:'Revisar',reason:'Las fechas vencidas tienen prioridad sobre sugerencias menores.'};
-  const inbox=activeTasks().filter(t=>t.inbox);if(inbox.length>=3)return {type:'inbox',className:'',text:`${inbox.length} cosas por colocar`,action:'Ordenar',reason:'Reducir la entrada evita que queden tareas sin contexto.'};
-  if(state.ui.activeNowTaskId&&state.tasks.some(t=>t.id===state.ui.activeNowTaskId&&!t.completedAt&&!t.archivedAt))return {type:'continue',className:'',text:`Continuar · ${state.tasks.find(t=>t.id===state.ui.activeNowTaskId)?.title||'tarea'}`,action:'Abrir',reason:'Continuar evita un cambio de contexto innecesario.'};
-  const stale=getStaleTasks();if(stale.length)return {type:'stale',className:'',text:'Hay tareas antiguas por revisar',action:`Revisar ${Math.min(stale.length,4)}`,reason:'Conviene decidir si siguen teniendo sentido, no hacerlas por antigüedad.'};
-  const tomorrow=getDayLoad(nextWorkingDay());if(tomorrow.percent>110)return {type:'tomorrow',className:'warning',text:`${dayShiftLabel(nextWorkingDay())} viene al ${tomorrow.percent}%`,action:'Revisar',reason:'Una corrección pequeña hoy evita sobrecarga mañana.'};
-  return null;
-}
 
 
 /* --------------------------------------------------------------------------
@@ -564,7 +532,7 @@ function openTaskHistory(id){const t=state.tasks.find(x=>x.id===id);if(!t)return
 function handleProcrastination(id,type){const t=state.tasks.find(x=>x.id===id);if(!t)return;if(type==='split'){proposeTinyFirstStep(t);closeActionSheet();}else if(type==='clarify'){mutateWithUndo('Tarea aclarada',()=>{if(!/^Siguiente:/.test(t.title))t.title=`Siguiente: ${t.title}`;t.duration=t.duration==null?15:Math.min(15,t.duration);appendTaskHistory(t,'edited');});closeActionSheet();}else{recordPauseReason(t,'energy');applySnooze(id,findNextGap(t));}}
 function render() {
   document.documentElement.dataset.theme=state.settings.theme||'neutral';
-  renderHeader(); renderRoute(); renderPremiumModes(); renderHome(); renderHomeFlow(); renderFlow(); renderWaiting(); renderCalendar(); renderPlanning(); renderContextIsland(); updateInstallStatus(); updateSyncUI(); applyAppearance();
+  renderHeader(); renderRoute(); renderPremiumModes(); renderHome(); renderFlow(); renderWaiting(); renderCalendar(); renderPlanning(); updateInstallStatus(); updateSyncUI(); applyAppearance();
 }
 function renderHeader() {
   const now=new Date();
@@ -573,65 +541,15 @@ function renderHeader() {
 function renderRoute() {
   document.body.classList.toggle('home-route', state.route==='home');
   document.body.dataset.route = state.route;
-  if(state.route!=='home') document.body.classList.remove('home-results-open');
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
   document.querySelectorAll('.nav-item[data-route]').forEach(b=>b.classList.toggle('active',b.dataset.route===state.route));
   const views={home:[els.homeView,'Inicio'],calendar:[els.calendarView,'Calendario'],planning:[els.planningView,'Planificar'],flow:[els.tasksView,'Flujo de trabajo'],waiting:[els.waitingView,'En espera']};
-  const [view,title]=views[state.route];view.classList.add('active');els.pageTitle.textContent=title;
+  const [view,title]=views[state.route];view.classList.add('active');els.pageTitle.textContent=state.route==='home'?greetingText():title;
 }
-function goTo(route){state.route=route;state.lowEnergyMode=false;closeSmartResults();resetRevealed();render();window.scrollTo(0,0);}
+function goTo(route){state.route=route;resetRevealed();render();window.scrollTo(0,0);}
 function renderPremiumModes(){
   els.weekendPlanBtn.hidden=!(isWindowsPWA()&&isWeekendNow());
   els.weekendPlanBtn.classList.toggle('active',Boolean(state.ui.weekendPlanning.active));
-}
-/* Última hora de la jornada configurada: momento de proponer el cierre del día. */
-function isClosingTime(){const now=new Date();return now.getHours()*60+now.getMinutes()>=parseTimeMinutes(state.settings.workEnd)-60;}
-function renderHome() {
-  const today=todayISO(),hour=new Date().getHours(),dayState=getDayState(today),load=getDayLoad(today),status=loadStatus(dayState.capacityRatio),focus=getFocusTasks();
-  els.homeCard.dataset.loadLevel=status.level;els.loadEmoji.textContent=status.emoji;els.loadStatus.textContent=status.short;els.capacityContext.textContent=`${formatMinutes(load.mental)} / ${formatMinutes(load.capacity)}`;
-  const profile=(state.ui.dayProfileDate===today?state.ui.dayProfile:state.settings.defaultProfile)||'normal';
-  els.dayProfileLabel.textContent={normal:'Normal',intense:'Intenso',light:'Ligero',rest:'Descanso'}[profile]||'Normal';
-  els.tightDayBtn.classList.toggle('active',state.ui.tightDayDate===today);
-  if(hour<12){els.adaptiveLine.textContent='Solo lo que importa.';els.focusHeadingText.textContent='Lo imprescindible';}
-  else if(!isClosingTime()){els.adaptiveLine.textContent=`${focusDoneCount()} de ${Math.max(1,focus.length)} importantes hechas.`;els.focusHeadingText.textContent='Lo que queda';}
-  else {const next=nextWorkingDay(),tomorrow=getDayLoad(next);els.adaptiveLine.textContent=`${dayShiftLabel(next)}: ${tasksOn(next).length} tareas · ${tomorrow.percent}%`;els.focusHeadingText.textContent='Antes de cerrar';}
-  els.greeting.textContent=`${hour<12?'Buenos días':hour<20?'Buenas tardes':'Buenas noches'}${state.settings.name?`, ${state.settings.name}`:''} 👋`;
-  animateLoadPercent(load.percent);els.capacityRing.style.setProperty('--ring-angle',`${Math.min(360,load.percent*3.6)}deg`);els.loadBar.style.width=`${Math.min(100,load.percent)}%`;
-  const pendingFocus=focus.filter(t=>!t.completedAt);
-  els.topThreeList.innerHTML=pendingFocus.length?pendingFocus.map((task,index)=>renderFocusItem(task,index)).join(''):(focus.length?'<div class="focus-empty focus-done-all">Tus 3 importantes están hechas ✓</div>':'<div class="focus-empty">Nada imprescindible ahora mismo.</div>');
-  els.focusProgress.innerHTML=[0,1,2].map(i=>`<span class="progress-dot ${focus[i]?.completedAt?'done':''}"></span>`).join('');
-  const next=getNextBestAction();els.startNextBtn.disabled=!next;els.startNextBtn.querySelector('span').textContent=state.ui.activeNowTaskId?'Continuar':'Empezar';
-  state.lowEnergyMode=getDaySignals(today).lowEnergy;els.lowEnergyBtn.classList.toggle('active',state.lowEnergyMode);
-  const recommendation=getRecommendation();els.smartRecommendation.hidden=!recommendation;if(recommendation){els.smartRecommendation.className=`smart-recommendation ${recommendation.className||''}`;els.smartRecommendation.dataset.recommendation=recommendation.type;els.smartRecommendation.title=recommendation.reason||'';els.smartRecommendation.setAttribute('aria-label',`${recommendation.text}. ${recommendation.reason||''}`);els.smartRecommendation.innerHTML=`<span>${escapeHTML(recommendation.text)}${recommendation.reason?`<small class="recommendation-reason">${escapeHTML(recommendation.reason)}</small>`:''}</span><strong>${escapeHTML(recommendation.action)} →</strong>`;}
-  els.miniAgendaText.textContent=getMiniAgendaText();renderGapChips();els.gestureHint.hidden=state.ui.gestureUses>=3 || !focus.some(t=>!t.completedAt);
-  applyHomeCompactness();
-}
-function applyHomeCompactness(){
-  if(!isMobile())return;const short=window.innerHeight<760;document.body.classList.toggle('very-short-home',short&&state.route==='home');
-}
-function renderFocusItem(task,index) {
-  const done=Boolean(task.completedAt),sub=getSubtaskProgress(task);
-  return `<article class="focus-row swipe-row ${done?'is-done':''}" data-task-id="${task.id}" style="--delay:${index*55}ms">
-    ${done?'':swipeUnder(task.id)}
-    <div class="swipe-content" data-open-task="${task.id}">
-      <span class="focus-number">${done?ICON('check'):index+1}</span>
-      <div class="focus-title-wrap">${task.priority==='high'?'<i class="priority-mark" title="Prioridad alta"></i>':''}<span class="focus-title">${escapeHTML(task.title)}</span></div>
-      <span class="focus-duration">${sub.total?`${sub.done}/${sub.total} · `:''}${formatMinutes(task.duration)}</span>
-    </div>
-  </article>`;
-}
-function renderGapChips() {
-  const gaps=getUsableGaps(todayISO()).slice(0,3);
-  if(!gaps.length){els.gapChips.innerHTML='<span class="gaps-label">Sin huecos claros</span>';return;}
-  els.gapChips.innerHTML=gaps.map(g=>`<button class="gap-chip" data-gap-minutes="${Math.min(g.duration,180)}" title="${minutesToTime(g.start)}–${minutesToTime(g.end)}">${formatMinutes(g.duration)}</button>`).join('');
-}
-function animateLoadPercent(target) {
-  if(reduceMotion()){els.loadPercent.textContent=`${target}%`;els.capacityRing.style.setProperty('--ring-angle', `${Math.min(100,target)*3.6}deg`);return;}
-  els.capacityRing.style.setProperty('--ring-angle','0deg');
-  const start=performance.now(),duration=360;
-  els.loadEmoji.classList.remove('breathe-in'); void els.loadEmoji.offsetWidth; els.loadEmoji.classList.add('breathe-in');
-  const step=now=>{const p=Math.min(1,(now-start)/duration);const eased=1-Math.pow(1-p,3);els.loadPercent.textContent=`${Math.round(target*eased)}%`;els.capacityRing.style.setProperty('--ring-angle', `${Math.min(100,target)*3.6*eased}deg`);if(p<1)requestAnimationFrame(step);};
-  requestAnimationFrame(step);
 }
 function swipeUnder(id) {
   return `<div class="swipe-under complete"><button data-swipe-complete="${id}">${ICON('check')} Hecho</button></div><div class="swipe-under snooze"><button data-swipe-snooze="${id}">${ICON('snooze')} Aplazar</button></div>`;
@@ -659,7 +577,6 @@ function renderTaskItem(task) {
     </div>
   </article>`;
 }
-function renderSmartList(tasks) { els.smartTaskList.innerHTML=tasks.length?tasks.map(renderTaskItem).join(''):'<div class="focus-empty">No encuentro una tarea que encaje bien ahora mismo.</div>'; }
 
 function renderCalendar() {
   if(state.route!=='calendar') return;
@@ -700,19 +617,6 @@ function renderDayAgenda() {
   const delta=Math.round((parseISODate(date)-parseISODate(todayISO()))/86400000);const sameWeek=Math.abs(delta)<=6;els.dayAgendaTitle.textContent=delta===0?'Hoy':delta===1?'Mañana':delta===2?'Pasado mañana':sameWeek?new Intl.DateTimeFormat('es-ES',{weekday:'long',day:'numeric'}).format(parseISODate(date)):formatDate(date,true);
   const load=getDayLoad(date);els.dayAgendaLoad.textContent=`${load.percent}% · ${formatMinutes(load.planned)}`;
   els.dayAgendaList.innerHTML=all.length?all.map(i=>`<div class="agenda-item ${i.completed?'completed':''}" ${i.type==='task'?`data-open-task="${i.id}"`:''}><span class="agenda-time">${i.time}</span><i class="agenda-color area-${i.color}"></i><span class="agenda-title">${escapeHTML(i.title)}</span></div>`).join(''):'<div class="agenda-empty">Nada agendado para este día.</div>';
-}
-function renderContextIsland() {
-  let icon='plus',label='Añadir tarea',action='add';
-  if(state.route==='home'){
-    const load=getDayLoad(todayISO()),hour=new Date().getHours();
-    if(load.percent>100){icon='spark';label='Hazme hueco';action='space';}
-    else if(isClosingTime()){icon='check';label='Cerrar el día';action='close-day';}
-    else {const usable=getUsableGaps(todayISO());const gap=usable.find(g=>g.duration>=15&&g.duration<=90)||usable[0];if(gap){icon='clock';label=`Tengo ${formatMinutes(Math.min(gap.duration,90))}`;action='gap';els.contextIsland.dataset.minutes=String(Math.min(gap.duration,90));}}
-  }
-  if(state.route==='flow'&&selectedAreaId())label=`Añadir a ${findArea(state.settings.areas,selectedAreaId()).name}`;
-  if(state.route==='calendar'){icon='plus';label='Añadir tarea';action='add';}
-  if(state.route==='planning'){icon='spark';label='Reequilibrar semana';action='balance-week';}
-  els.contextIsland.dataset.islandAction=action;els.contextIsland.innerHTML=`${ICON(icon)}<span>${escapeHTML(label)}</span>`;
 }
 
 
@@ -845,8 +749,8 @@ function actionOption({icon,title,sub='',end='',attrs='',className=''}){return `
 function showActionSheet(html,{variant=''}={}){els.actionSheet.classList.remove('profile-day-dialog');if(variant)els.actionSheet.classList.add(variant);els.actionSheetContent.innerHTML=html;openSheet(els.actionSheet);}
 
 function openWhatsNew(){
-  const items=[['layout','Tablero de flujo','Pendiente, En curso, En espera y Hecho. Arrastra las tarjetas o cambia el estado desde la tarea.'],['clock','En espera con seguimiento','Apunta de quién dependes y cuándo reclamar. Inicio te avisa el día que toca.'],['folder','Tus áreas','Renómbralas, añade o quita en Ajustes → Áreas de trabajo.'],['cloud','Sincronización sin pérdidas','Lo que crees sin conexión, o antes de que Firebase conecte, ya no se sobrescribe.'],['lock','Aviso de datos sensibles','Te avisa antes de guardar IP, teléfonos, correos o números de serie.']];
-  showActionSheet(`${sheetHeader('Novedades','Organizador 7')}
+  const items=[['home','Inicio renovado','Solo información: cifras, lo de hoy por hora y a quién reclamar. Toca cualquier fila para abrirla.'],['layout','Tablero de flujo','Pendiente, En curso, En espera y Hecho. Arrastra las tarjetas o cambia el estado desde la tarea.'],['clock','En espera con seguimiento','Apunta de quién dependes y cuándo reclamar. Inicio te avisa el día que toca.'],['folder','Tus áreas','Renómbralas, añade o quita en Ajustes → Áreas de trabajo.'],['cloud','Sincronización sin pérdidas','Lo que crees sin conexión, o antes de que Firebase conecte, ya no se sobrescribe.'],['lock','Aviso de datos sensibles','Te avisa antes de guardar IP, teléfonos, correos o números de serie.']];
+  showActionSheet(`${sheetHeader('Novedades','Organizador 7.1')}
     <div class="release-hero"><strong>Ahora es solo para tu trabajo.</strong><p>Personal y Estudios han desaparecido. Lo que tenías allí está en la papelera durante 30 días.</p></div>
     <div class="release-feature-grid">${items.map(([icon,title,text])=>`<article><span class="release-feature-icon">${ICON(icon)}</span><div><strong>${title}</strong><small>${text}</small></div></article>`).join('')}</div>
     <div class="sheet-actions"><button class="primary-btn" data-close-action>Listo</button></div>`);
@@ -898,6 +802,7 @@ function runFabAction(action){
 function openTaskActions(id) {
   const task=state.tasks.find(t=>t.id===id);if(!task)return;
   showActionSheet(`${sheetHeader('Tarea',task.title)}<p class="action-meta">${escapeHTML(areaOf(task).name)} · ${formatMinutes(task.duration)}${task.snoozeCount?` · ${task.snoozeCount} aplazamientos`:''}</p>${statusChips(task)}${task.status==='waiting'?`<div class="action-summary">${escapeHTML(waitingSummary(task))}<br>${escapeHTML(followUpLabel(task))}</div>`:''}${task.subtasks.length?`<div class="step-list">${task.subtasks.map(s=>`<label><input type="checkbox" data-subtask-toggle="${s.id}" data-task-id="${task.id}" ${s.completedAt?'checked':''} ${task.completedAt?'disabled':''}/> <span>${escapeHTML(s.title)}</span></label>`).join('')}</div>`:''}<div class="action-list">
+    ${task.status==='waiting'?actionOption({icon:'check',title:'Ya respondió',sub:'Vuelve a tus pendientes de hoy.',attrs:`data-answered="${task.id}"`})+actionOption({icon:'bell',title:'Reclamado',sub:'Anotarlo y elegir el próximo aviso.',attrs:`data-followed-up="${task.id}"`}):''}
     ${task.status==='todo'||task.status==='doing'?actionOption({icon:'snooze',title:'Aplazar',sub:'Mover a otro día.',attrs:`data-action="snooze" data-id="${task.id}"`}):''}
     ${actionOption({icon:'edit',title:'Editar',sub:'Detalles, prioridad y protección.',attrs:`data-action="edit" data-id="${task.id}"`})}
     ${actionOption({icon:'move',title:'Cambiar área',sub:areaOf(task).name,attrs:`data-action="move" data-id="${task.id}"`})}
@@ -907,7 +812,7 @@ function openTaskActions(id) {
 }
 function openSnooze(id) {
   const task=state.tasks.find(t=>t.id===id);if(!task)return;const gap=findNextGap(task),tomorrow=nextWorkingDay(),tomorrowLoad=getDayLoad(tomorrow,effectiveTaskLoadMinutes(task),task.id);
-  state.pendingSnoozeReason=state.lowEnergyMode?'energy':'time';
+  state.pendingSnoozeReason='time';
   showActionSheet(`${sheetHeader('Aplazar',task.title)}<span class="choice-title">Motivo <small>opcional</small></span><div class="choice-row traits-row"><button class="selected" data-snooze-reason="time">Tiempo</button><button data-snooze-reason="energy">Energía</button><button data-snooze-reason="blocked">Bloqueo</button></div><div class="action-list">
     ${actionOption({icon:'snooze',title:`${dayShiftLabel(tomorrow)} · ${tomorrowLoad.percent}%`,sub:tomorrowLoad.percent>100?'No resuelve la sobrecarga':formatDate(tomorrow,true),attrs:`data-snooze-choice="tomorrow" data-id="${id}"`})}
     ${actionOption({icon:'spark',title:'Próximo hueco',sub:`${formatDate(gap,true)} · con margen`,attrs:`data-snooze-choice="gap" data-id="${id}"`})}
@@ -928,8 +833,6 @@ function openMakeSpace(date=todayISO()) {
   showActionSheet(`${sheetHeader('Hazme hueco','Más aire, sin tocar fechas límite')}<div class="space-visual"><div class="space-load"><span>Hoy</span><strong>${current.percent}%</strong></div><span class="space-arrow">${ICON('arrow-right')}</span><div class="space-load"><span>Después</span><strong>${after}%</strong></div></div>${suggestions.map(({task,targetDate})=>`<div class="space-card"><div><strong>${escapeHTML(task.title)}</strong><span>${formatMinutes(task.duration)} · ${escapeHTML(areaOf(task).name)}</span></div><em>→ ${formatDate(targetDate)}</em></div>`).join('')}<div class="sheet-actions"><button class="ghost-btn" data-close-action>No mover</button><button class="primary-btn" data-confirm-space>Aceptar</button></div>`);
 }
 function openDayClose(){const done=completedToday().length,pending=tasksOn(todayISO()),next=nextWorkingDay(),nextLabel=dayShiftLabel(next).toLowerCase(),tomorrow=getDayLoad(next);showActionSheet(`${sheetHeader('Cierre del día','30 segundos y listo')}<div class="action-summary">✓ ${done} completadas · ${pending.length} pendientes · ${waitingTasks().length} en espera · ${nextLabel} ${tomorrow.percent}%</div><div class="action-list">${actionOption({icon:'arrow-right',title:nextLabel==='mañana'?'Pasar a mañana':`Pasar al ${nextLabel}`,attrs:'data-day-close="tomorrow"'})}${actionOption({icon:'spark',title:'Buscar hueco',sub:'Repartir con margen.',attrs:'data-day-close="gaps"'})}${actionOption({icon:'archive',title:'Archivar',attrs:'data-day-close="archive"'})}</div>`);}
-function openTomorrowReview(){state.lowEnergyMode=false;const date=nextWorkingDay();state.calendarSelectedDate=date;state.calendarCursor=startOfMonth(parseISODate(date));state.route='calendar';closeActionSheet();render();}
-function openOverdueReview(){document.body.classList.add('home-results-open');state.quickMode='overdue';const tasks=getImportantTasks();els.smartResultsTitle.textContent='Lo que conviene resolver primero';renderSmartList(tasks);els.smartResults.hidden=false;setTimeout(()=>els.smartResults.scrollIntoView({behavior:reduceMotion()?'auto':'smooth',block:'nearest'}),0);}
 
 function hideUndo(){clearTimeout(state.undoTimer);state.undoTimer=null;state.undoStack=[];state.undo=null;els.undoBar.hidden=true;els.undoBar.classList.remove('show');}
 function armUndoTimer(){clearTimeout(state.undoTimer);if(!state.undoStack?.length)return;const item=state.undoStack.at(-1);const remaining=Math.max(250,Number(item.expiresAt||0)-Date.now());state.undoTimer=setTimeout(hideUndo,remaining);}
@@ -943,7 +846,7 @@ function pushUndo(label,snapshot){
   const item={changes,label,expiresAt:Date.now()+UNDO_TIMEOUT_MS};state.undoStack=state.undoStack.filter(x=>x.expiresAt>Date.now()).slice(-4);state.undoStack.push(item);state.undo=item;
   els.undoText.textContent=`${label}${state.undoStack.length>1?` · ${state.undoStack.length} acciones`:''}`;els.undoBar.hidden=false;requestAnimationFrame(()=>els.undoBar.classList.add('show'));armUndoTimer();
 }
-function mutateWithUndo(label,mutator,{haptic=true,lockKey=''}={}){const key=lockKey||`mutate:${label}`;if(isActionLocked(key))return;const snapshot=deepClone(state.tasks);try{mutator();touchChangedTasks(snapshot);saveAll();render();pushUndo(label,snapshot);if(haptic)buzz(9);maybeCelebrateFocus();}finally{setTimeout(()=>releaseActionLock(key),ACTION_LOCK_MS);}}
+function mutateWithUndo(label,mutator,{haptic=true,lockKey=''}={}){const key=lockKey||`mutate:${label}`;if(isActionLocked(key))return;const snapshot=deepClone(state.tasks);try{mutator();touchChangedTasks(snapshot);saveAll();render();pushUndo(label,snapshot);if(haptic)buzz(9);}finally{setTimeout(()=>releaseActionLock(key),ACTION_LOCK_MS);}}
 function animatedMutation(id,type,label,mutator){if(isActionLocked(`task:${id}`))return;const rows=[...document.querySelectorAll(`[data-task-id="${CSS.escape(id)}"]`)];rows.forEach(r=>r.classList.add(type));const delay=reduceMotion()?0:145;setTimeout(()=>{releaseActionLock(`task:${id}`);mutateWithUndo(label,mutator,{lockKey:`mutate-task:${id}`});},delay);}
 function undoLast(){const item=state.undoStack?.pop();if(!item)return;const now=new Date().toISOString();for(const [id,before] of item.changes){const i=state.tasks.findIndex(t=>t.id===id);if(!before){if(i>=0)state.tasks.splice(i,1);}else{const task=normalizeTask({...before,modifiedAt:now});if(i>=0)state.tasks[i]=task;else state.tasks.push(task);}}state.undo=state.undoStack.at(-1)||null;if(!state.undoStack.length)hideUndo();else{els.undoText.textContent=`${state.undo.label} · ${state.undoStack.length} acciones`;armUndoTimer();}saveAll();render();toast('Acción deshecha.');}
 function touchChangedTasks(before=[]){const old=new Map(before.map(t=>[t.id,JSON.stringify(t)])),now=new Date().toISOString();state.tasks.forEach(t=>{if(!old.has(t.id)||old.get(t.id)!==JSON.stringify(t))t.modifiedAt=now;});}
@@ -989,7 +892,6 @@ function deleteTask(id){const task=state.tasks.find(t=>t.id===id);if(!task)retur
 function confirmSplit(id){const task=state.tasks.find(t=>t.id===id);if(!task)return;const parts=[...els.actionSheetContent.querySelectorAll('.split-part')].map(i=>i.value.trim()).filter(Boolean);if(parts.length<2){toast('Escribe al menos dos pasos.');return;}mutateWithUndo('Tarea dividida',()=>{task.subtasks=parts.slice(0,4).map(title=>({id:uid(),title,completedAt:null}));});closeActionSheet();}
 function confirmMakeSpace(){const moves=[...state.pendingSpaceSuggestions];if(!moves.length)return;mutateWithUndo('Día reorganizado',()=>moves.forEach(m=>{const t=state.tasks.find(x=>x.id===m.id);if(t){t.scheduledDate=m.date;t.adaptationType='systemReplanned';}}));state.pendingSpaceSuggestions=[];closeActionSheet();}
 function applyDayClose(action){recordDayOutcomeSnapshot(todayISO());setDaySignal(todayISO(),'closed',true);state.ui.dayClosedDate=todayISO();recordAdaptationEvent('day-closed',{action});const pending=tasksOn(todayISO());mutateWithUndo('Cierre del día aplicado',()=>pending.forEach(task=>{if(task.nonNegotiableDate===todayISO())return;if(action==='tomorrow'){const tomorrow=nextWorkingDay();task.scheduledDate=getDayLoad(tomorrow,effectiveTaskLoadMinutes(task),task.id).percent<=95?tomorrow:findNextGap(task,tomorrow);task.lastDecisionReason='capacity';task.adaptationType='systemReplanned';}if(action==='gaps'){task.scheduledDate=findNextGap(task);task.lastDecisionReason='capacity';task.adaptationType='systemReplanned';}if(action==='archive')task.archivedAt=new Date().toISOString();}));closeActionSheet();}
-function maybeCelebrateFocus(){const focus=getFocusTasks();if(focus.length===3&&focus.every(t=>t.completedAt)&&state.ui.celebratedDate!==todayISO()){state.ui.celebratedDate=todayISO();saveUI();setTimeout(()=>{els.focusProgress.classList.add('celebrate');buzz(18);toast('Tus 3, hechos ✓');setTimeout(()=>els.focusProgress.classList.remove('celebrate'),650);},190);}}
 
 function contextFromTask(task){
   if(task.context)return task.context;
@@ -998,11 +900,6 @@ function contextFromTask(task){
   if(/informe|analiz|revisar|document|planific|preparar/.test(text)||task.energy==='high')return 'focus';
   return 'admin';
 }
-function contextLabelForTask(task){return {admin:'Gestiones',focus:'Concentración',out:'Presencial'}[contextFromTask(task)];}
-function buildSequence(minutes){const candidates=actionableTasks().filter(t=>!t.inbox&&predictedDuration(t)<=minutes).sort((a,b)=>taskScore(b)-taskScore(a));if(!candidates.length)return[];const anchor=contextLabelForTask(candidates[0]);let left=minutes;const seq=[];for(const t of candidates){const d=predictedDuration(t);if(d<=left&&(contextLabelForTask(t)===anchor||seq.length===0)){seq.push(t);left-=d;}if(seq.length>=5)break;}if(seq.length<2){for(const t of candidates){if(seq.includes(t))continue;const d=predictedDuration(t);if(d<=left){seq.push(t);left-=d;}if(seq.length>=4)break;}}return seq;}
-function showQuickTime(minutes){document.body.classList.add('home-results-open');state.quickMode=`time-${minutes}`;const tasks=actionableTasks().filter(t=>!t.inbox&&predictedDuration(t)<=minutes).sort((a,b)=>taskScore(b)-taskScore(a)).slice(0,8);els.smartResultsTitle.textContent=`Lo mejor para ${minutes>=60?formatMinutes(minutes):`${minutes} min`}`;renderSmartList(tasks);const seq=buildSequence(minutes);state.sequenceCandidateIds=seq.map(t=>t.id);els.sequenceStartBtn.hidden=seq.length<2;if(seq.length>=2){const total=seq.reduce((s,t)=>s+predictedDuration(t),0),label=contextLabelForTask(seq[0]);els.contextGroupSummary.hidden=false;els.contextGroupSummary.textContent=`${seq.length} ${label.toLowerCase()} · ${formatMinutes(total)}`;}else els.contextGroupSummary.hidden=true;els.smartResults.hidden=false;setTimeout(()=>els.smartResults.scrollIntoView({behavior:reduceMotion()?'auto':'smooth',block:'nearest'}),0);}
-function toggleLowEnergy(){state.lowEnergyMode=!getDaySignals(todayISO()).lowEnergy;state.ui.lowEnergyDate=state.lowEnergyMode?todayISO():'';setDaySignal(todayISO(),'lowEnergy',state.lowEnergyMode);recordAdaptationEvent(state.lowEnergyMode?'low-energy-on':'low-energy-off');renderHome();renderContextIsland();if(state.lowEnergyMode){document.body.classList.add('home-results-open');state.quickMode='low-energy';const tasks=actionableTasks().filter(t=>t.energy==='low'||(t.energy==='normal'&&predictedDuration(t)<=25)).sort((a,b)=>taskScore(b)-taskScore(a)).slice(0,8);els.smartResultsTitle.textContent='Poco esfuerzo, buen avance';renderSmartList(tasks);els.smartResults.hidden=false;}else{els.smartResults.hidden=true;state.quickMode=null;document.body.classList.remove('home-results-open');}}
-function closeSmartResults(){state.quickMode=null;state.sequenceCandidateIds=[];els.sequenceStartBtn.hidden=true;els.contextGroupSummary.hidden=true;els.smartResults.hidden=true;document.body.classList.remove('home-results-open');}
 function openNowMode(taskId=null,queue=null){
   let task=taskId?state.tasks.find(t=>t.id===taskId):state.ui.activeNowTaskId?state.tasks.find(t=>t.id===state.ui.activeNowTaskId):getNextBestAction();
   if(!task||task.completedAt||task.archivedAt){task=getNextBestAction();}
@@ -1071,15 +968,12 @@ async function resetApplicationMemory(){
     state.taskFilter='open';
     state.calendarSelectedDate=todayISO();
     state.calendarCursor=startOfMonth(new Date());
-    state.lowEnergyMode=false;
-    state.quickMode=null;
     state.nowTaskId=null;
     state.nowQueue=[];
     state.learning=deepClone(DEFAULT_LEARNING);
     state.security={...DEFAULT_SECURITY};
     state.conflicts=[];
     state.pendingSpaceSuggestions=[];
-    state.sequenceCandidateIds=[];
     state.planningSelection=new Set();
     state.derivedCache.clear();
     state.toastQueue=[];
@@ -1101,7 +995,6 @@ async function resetApplicationMemory(){
   }
 }
 
-function toggleTightDay(){const active=state.ui.tightDayDate!==todayISO();state.ui.tightDayDate=active?todayISO():'';setDaySignal(todayISO(),'tight',active);recordAdaptationEvent(active?'tight-day-on':'tight-day-off');saveUI();render();toast(active?'Capacidad de hoy reducida.':'Capacidad normal restaurada.');}
 function openDayProfile(){const current=(state.ui.dayProfileDate===todayISO()?state.ui.dayProfile:state.settings.defaultProfile)||'normal';showActionSheet(`${sheetHeader('Perfil del día','¿Qué ritmo tiene hoy?')}<div class="profile-grid">${[['normal','Normal','Tu capacidad habitual'],['intense','Intenso','Algo más de margen'],['light','Ligero','Menos compromisos'],['rest','Descanso','Solo lo esencial']].map(([v,t,s])=>`<button class="${current===v?'selected':''}" data-day-profile="${v}"><strong>${t}</strong><span>${s}</span></button>`).join('')}</div>`,{variant:'profile-day-dialog'});}
 function setDayProfile(profile){state.ui.dayProfileDate=todayISO();state.ui.dayProfile=profile;saveUI();closeActionSheet();render();}
 function openRecoveryReview(){const r=getRecoverySummary();showActionSheet(`${sheetHeader('Volver sin agobios','Ordenar lo que quedó atrás')}<div class="action-summary"><strong>${r.important.length}</strong> siguen siendo importantes · <strong>${r.movable.length}</strong> pueden buscar hueco · <strong>${r.stale.length}</strong> quizá ya no tienen sentido.</div><div class="sheet-actions"><button class="ghost-btn" data-recovery-dismiss>Solo revisar</button><button class="primary-btn" data-recovery-apply>Repartir con margen</button></div>`);}
@@ -1120,7 +1013,7 @@ function renderSearchResults(query){
   const tasks=getSearchIndex().filter(row=>words.every(w=>row.text.includes(w))).map(row=>row.task).sort((a,b)=>Number(Boolean(a.completedAt))-Number(Boolean(b.completedAt))||taskScore(b)-taskScore(a)).slice(0,20);
   box.innerHTML=tasks.length?tasks.map(t=>`<button class="search-result" data-search-open="${t.id}"><strong>${escapeHTML(t.title)}</strong><span>${STATUS_LABELS[t.status]} · ${escapeHTML(areaOf(t).name)}${t.project?` · ${escapeHTML(t.project)}`:''} · ${t.scheduledDate?formatDate(t.scheduledDate):'sin fecha'}</span></button>`).join(''):'<div class="focus-empty">Sin resultados.</div>';
 }
-function openCommandPalette(){showActionSheet(`${sheetHeader('Comandos','Ir directo')}<div class="palette-grid"><button data-palette="task">+ Nueva tarea</button><button data-palette="search">⌕ Buscar</button><button data-palette="now">▶ Ahora</button><button data-palette="today">Hoy</button><button data-palette="planning">Planificar</button><button data-palette="trash">Papelera</button><button data-palette="flow">Flujo</button><button data-palette="waiting">En espera</button><button data-palette="close-day">Cerrar día</button></div>`);}
+function openCommandPalette(){showActionSheet(`${sheetHeader('Comandos','Ir directo')}<div class="palette-grid"><button data-palette="task">+ Nueva tarea</button><button data-palette="search">⌕ Buscar</button><button data-palette="now">▶ Ahora</button><button data-palette="today">Hoy</button><button data-palette="planning">Planificar</button><button data-palette="trash">Papelera</button><button data-palette="flow">Flujo</button><button data-palette="waiting">En espera</button><button data-palette="close-day">Cerrar día</button><button data-palette="space">Hazme hueco</button><button data-palette="pace">Ritmo del día</button><button data-palette="inbox">Por colocar</button><button data-palette="stale">Tareas antiguas</button><button data-palette="recovery">Repartir atrasos</button><button data-palette="news">Novedades</button></div>`);}
 function exportBackup(){const payload={schemaVersion:DATA_SCHEMA_VERSION,appVersion:CACHE_VERSION,exportedAt:new Date().toISOString(),tasks:state.tasks,settings:state.settings,externalEvents:state.externalEvents,ui:{focus:state.ui.focus},learning:state.learning};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`organizador-backup-${todayISO()}.json`;document.body.appendChild(a);a.click();const url=a.href;a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Copia preparada.');}
 async function previewBackup(file){
   if(file.size>20*1024*1024){toast('El archivo es demasiado grande para ser una copia.');return;}
@@ -1364,7 +1257,7 @@ function runDataCommand(target){
   const split=target.closest?.('[data-confirm-split]');if(split){confirmSplit(split.dataset.confirmSplit);return true;}
   if(target.closest?.('[data-confirm-space]')){confirmMakeSpace();return true;}
   const move=target.closest?.('[data-move-area]');if(move){const task=findTask(move.dataset.id),area=findArea(state.settings.areas,move.dataset.moveArea);if(task){mutateWithUndo(`Movida a ${area.name}`,()=>{task.area=area.id;});learnAreaHint(task);closeActionSheet();}return true;}
-  const reviewDate=target.closest?.('[data-review-date]');if(reviewDate){state.lowEnergyMode=false;state.calendarSelectedDate=reviewDate.dataset.reviewDate;state.calendarCursor=startOfMonth(parseISODate(state.calendarSelectedDate));state.route='calendar';closeActionSheet();render();return true;}
+  const reviewDate=target.closest?.('[data-review-date]');if(reviewDate){state.calendarSelectedDate=reviewDate.dataset.reviewDate;state.calendarCursor=startOfMonth(parseISODate(state.calendarSelectedDate));state.route='calendar';closeActionSheet();render();return true;}
   const dayClose=target.closest?.('[data-day-close]');if(dayClose){applyDayClose(dayClose.dataset.dayClose);return true;}
   if(target.closest?.('[data-confirm-reset-app]')){resetApplicationMemory();return true;}
   const reason=target.closest?.('[data-snooze-reason]');if(reason){state.pendingSnoozeReason=reason.dataset.snoozeReason;els.actionSheetContent.querySelectorAll('[data-snooze-reason]').forEach(b=>b.classList.toggle('selected',b===reason));return true;}
@@ -1377,7 +1270,7 @@ function runDataCommand(target){
   const staleArchive=target.closest?.('[data-stale-archive]');if(staleArchive){archiveTask(staleArchive.dataset.staleArchive);return true;}
   const inbox=target.closest?.('[data-inbox-place]');if(inbox){placeInbox(inbox.dataset.id,inbox.dataset.inboxPlace);return true;}
   const sr=target.closest?.('[data-search-open]');if(sr){closeActionSheet();setTimeout(()=>openTaskActions(sr.dataset.searchOpen),40);return true;}
-  const palette=target.closest?.('[data-palette]');if(palette){const p=palette.dataset.palette;closeActionSheet();if(p==='task')setTimeout(()=>openTaskSheet(),40);if(p==='search')setTimeout(()=>openUniversalSearch(),40);if(p==='now')setTimeout(()=>openNowMode(),40);if(p==='today')goTo('home');if(['flow','waiting','planning'].includes(p))goTo(p);if(p==='trash')setTimeout(openTrash,40);if(p==='close-day')setTimeout(openDayClose,40);return true;}
+  const palette=target.closest?.('[data-palette]');if(palette){const p=palette.dataset.palette;closeActionSheet();if(p==='task')setTimeout(()=>openTaskSheet(),40);if(p==='search')setTimeout(()=>openUniversalSearch(),40);if(p==='now')setTimeout(()=>openNowMode(),40);if(p==='today')goTo('home');if(['flow','waiting','planning'].includes(p))goTo(p);if(p==='trash')setTimeout(openTrash,40);const sheet={'close-day':openDayClose,pace:openDayProfile,space:openMakeSpace,inbox:openInboxReview,stale:openStaleReview,recovery:openRecoveryReview,news:openWhatsNew}[p];if(sheet)setTimeout(()=>sheet(),40);return true;}
   if(target.closest?.('[data-confirm-backup]')){confirmBackup();return true;}
   if(target.closest?.('[data-disable-lock]')){state.security={...DEFAULT_SECURITY};saveSecurity();updateLockUI();closeActionSheet();toast('Bloqueo desactivado.');return true;}
   if(target.closest?.('[data-change-lock]')){showPinSetup();return true;}
@@ -1534,7 +1427,6 @@ document.addEventListener('click',event=>{
   if(!event.target.closest('.fab-wrap')){els.fabMenu.hidden=true;els.fab.setAttribute('aria-expanded','false');}
   const openTask=event.target.closest('[data-open-task]');if(openTask){openTaskActions(openTask.dataset.openTask);return;}
   const calendarDate=event.target.closest('[data-calendar-date]');if(calendarDate){state.calendarSelectedDate=calendarDate.dataset.calendarDate;state.calendarCursor=startOfMonth(parseISODate(state.calendarSelectedDate));renderCalendar();return;}
-  const gap=event.target.closest('[data-gap-minutes]');if(gap){showQuickTime(Number(gap.dataset.gapMinutes));return;}
   const planDate=event.target.closest('[data-plan-date]');if(planDate&&!event.target.closest('[data-open-task]')){state.calendarSelectedDate=planDate.dataset.planDate;state.calendarCursor=startOfMonth(parseISODate(state.calendarSelectedDate));state.route='calendar';render();return;}
   const smartList=event.target.closest('[data-smart-list]');if(smartList){openSmartList(smartList.dataset.smartList);return;}
 });
@@ -1558,19 +1450,9 @@ document.addEventListener('change',event=>{
 document.querySelectorAll('[data-task-filter]').forEach(btn=>btn.addEventListener('click',()=>{state.taskFilter=btn.dataset.taskFilter;document.querySelectorAll('[data-task-filter]').forEach(b=>b.classList.toggle('active',b===btn));renderFlow();}));
 document.querySelectorAll('[data-choice-group] button').forEach(btn=>btn.addEventListener('click',()=>{const group=btn.closest('[data-choice-group]').dataset.choiceGroup;setChoice(group,btn.dataset.value);}));
 
-document.getElementById('openWhatsNew').addEventListener('click',openWhatsNew);
-document.getElementById('homeCalendarShortcut').addEventListener('click',()=>{state.lowEnergyMode=false;state.route='calendar';render();});
-els.miniAgendaOpen.addEventListener('click',()=>{state.lowEnergyMode=false;state.route='calendar';render();});
+document.getElementById('openSearch').addEventListener('click',()=>openUniversalSearch());
 document.getElementById('openSettingsSide').addEventListener('click',openSettings);
 document.getElementById('openSettingsTop').addEventListener('click',openSettings);
-els.startNextBtn.addEventListener('click',()=>openNowMode());
-els.lowEnergyBtn.addEventListener('click',toggleLowEnergy);
-els.tightDayBtn.addEventListener('click',toggleTightDay);
-els.dayProfileBtn.addEventListener('click',openDayProfile);
-els.sequenceStartBtn.addEventListener('click',()=>{const q=[...state.sequenceCandidateIds];if(!q.length)return;closeSmartResults();openNowMode(q.shift(),q);});
-els.smartRecommendation.addEventListener('click',()=>{const type=els.smartRecommendation.dataset.recommendation;if(type==='space')openMakeSpace();else if(type==='tomorrow')openTomorrowReview();else if(type==='overdue')openOverdueReview();else if(type==='recovery')openRecoveryReview();else if(type==='stale')openStaleReview();else if(type==='inbox')openInboxReview();else if(type==='continue')openNowMode(state.ui.activeNowTaskId);});
-document.getElementById('closeSmartResults').addEventListener('click',closeSmartResults);
-els.contextIsland.addEventListener('click',()=>{if(state.islandLongPressed){state.islandLongPressed=false;return;}const action=els.contextIsland.dataset.islandAction;if(action==='space')openMakeSpace();else if(action==='close-day')openDayClose();else if(action==='gap')showQuickTime(Number(els.contextIsland.dataset.minutes||30));else if(action==='balance-week')applyWeekBalance();else openTaskSheet();});
 els.undoBtn.addEventListener('click',undoLast);els.undoBar.addEventListener('pointerenter',pauseUndoTimer);els.undoBar.addEventListener('pointerleave',resumeUndoTimer);els.undoBar.addEventListener('pointerdown',pauseUndoTimer,{passive:true});els.undoBar.addEventListener('pointerup',resumeUndoTimer,{passive:true});els.toast.addEventListener('pointerenter',pauseToast);els.toast.addEventListener('pointerleave',resumeToast);
 
 els.taskScheduledDate.addEventListener('change',()=>{updateCapacityPreview();saveTaskDraft();});els.taskDuration.addEventListener('change',()=>{updateCapacityPreview();saveTaskDraft();});els.taskArea.addEventListener('change',()=>{els.taskArea.dataset.touched='1';saveTaskDraft();});els.taskScheduledTime.addEventListener('change',saveTaskDraft);
@@ -1692,7 +1574,8 @@ function checkReminders(){
   if(!reminders.length&&!followUps.length)return;
   reminders.forEach(t=>{seen[t.id]=today;});followUps.forEach(t=>{seen[`w-${t.id}`]=today;});saveUI();
   if(reminders.length)notify(reminders.length===1?'Recordatorio':`${reminders.length} recordatorios`,reminders.map(t=>t.title).join(' · ').slice(0,160));
-  if(followUps.length)notify('Toca reclamar',followUps.map(t=>t.title).join(' · ').slice(0,160));
+  // En Inicio ya se ven: el aviso solo duplicaría lo que hay en pantalla.
+  if(followUps.length&&(state.route!=='home'||document.hidden))notify('Toca reclamar',followUps.map(t=>t.title).join(' · ').slice(0,160));
 }
 setInterval(checkReminders,30000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state.settings.privacyMode){els.privacyCurtain.hidden=false;}else if(!document.hidden){els.privacyCurtain.hidden=true;checkReminders();showLocalLock();if(state.sync.user)pullCloudNow({silent:true}).catch(()=>{});}});
@@ -1701,7 +1584,7 @@ window.addEventListener('pageshow',()=>{const now=todayISO();if(state.ui.runtime
 /* iOS/PWA: evita el menú nativo de copiar/pegar al mantener pulsado.
    No cancelamos pointerdown/touchstart para conservar foco, teclado y gestos propios. */
 document.addEventListener('contextmenu', event => {
-  if(event.target.closest?.('[data-no-contextmenu], .context-island, #fab')) event.preventDefault();
+  if(event.target.closest?.('[data-no-contextmenu], #fab')) event.preventDefault();
 }, {capture:true});
 document.addEventListener('dragstart', event => {
   if (!event.target.closest('input,textarea,select,.board-card')) event.preventDefault();
@@ -1711,17 +1594,15 @@ document.addEventListener('dragstart', event => {
 window.addEventListener('keydown',event=>{if(isLocked()||state.ui.keyboardShortcutsLocked||event.target.closest?.('input,textarea,select'))return;if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){event.preventDefault();openCommandPalette();return;}if(event.ctrlKey||event.metaKey||event.altKey||topOpenOverlay())return;if(event.key==='/'){event.preventDefault();openUniversalSearch();return;}if(event.key.toLowerCase()==='n'){event.preventDefault();openTaskSheet();return;}if(event.key.toLowerCase()==='a'){event.preventDefault();openNowMode();return;}if(event.key.toLowerCase()==='t'){event.preventDefault();goTo('home');return;}if(event.key.toLowerCase()==='f'){event.preventDefault();goTo('flow');return;}if(event.key.toLowerCase()==='e'){event.preventDefault();goTo('waiting');return;}});
 
 
-let homePull=null,islandHold=null;
+let homePull=null;
 els.homeView.addEventListener('pointerdown',e=>{if(state.route!=='home'||e.pointerType==='mouse'||e.clientY>190||e.target.closest?.('.swipe-row,button,input'))return;homePull={y:e.clientY,dy:0};},{passive:true});
 els.homeView.addEventListener('pointermove',e=>{if(homePull)homePull.dy=e.clientY-homePull.y;},{passive:true});
 els.homeView.addEventListener('pointerup',()=>{if(homePull?.dy>70&&!document.querySelector('.modal-layer.is-open'))openUniversalSearch();homePull=null;},{passive:true});
-els.contextIsland.addEventListener('pointerdown',()=>{islandHold=setTimeout(()=>{islandHold=null;state.islandLongPressed=true;openCommandPalette();buzz(8);},520);});
-els.contextIsland.addEventListener('pointerup',()=>{if(islandHold){clearTimeout(islandHold);islandHold=null;}});els.contextIsland.addEventListener('pointercancel',()=>{if(islandHold)clearTimeout(islandHold);islandHold=null;});
 window.addEventListener('online',()=>{updateSyncUI();if(isCloudConfigured()&&!state.sync.auth){initCloudSync();return;}if(state.sync.user)pullCloudNow({silent:true});});
 window.addEventListener('offline',()=>{state.sync.fresh=false;updateSyncUI();});
 
 
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=7.0.0',{updateViaCache:'none'}).then(reg=>{reg.update().catch(()=>{});reg.addEventListener('updatefound',()=>{const worker=reg.installing;if(!worker)return;worker.addEventListener('statechange',()=>{if(worker.state==='installed'&&navigator.serviceWorker.controller)toast('Actualización preparada. Se aplicará al volver a abrir.',{duration:4200});});});}).catch(error=>{logClientError('service-worker',error);console.warn('Service worker:',error);}));}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js?v=7.1.0',{updateViaCache:'none'}).then(reg=>{reg.update().catch(()=>{});reg.addEventListener('updatefound',()=>{const worker=reg.installing;if(!worker)return;worker.addEventListener('statechange',()=>{if(worker.state==='installed'&&navigator.serviceWorker.controller)toast('Actualización preparada. Se aplicará al volver a abrir.',{duration:4200});});});}).catch(error=>{logClientError('service-worker',error);console.warn('Service worker:',error);}));}
 
 function initCompactSettings(){
   const sheet=document.querySelector('.settings-sheet');

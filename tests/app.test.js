@@ -41,7 +41,7 @@ const settle = page => page.waitForTimeout(750);
 
 test('arranca con datos de la 6.x y manda Personal y Estudios a la papelera', { concurrency: true }, async () => {
   const { page, stored, done } = await open();
-  assert.match(await page.textContent('#greeting'), /Prueba/);
+  assert.match(await page.textContent('#pageTitle'), /Prueba/);
   const tasks = Object.fromEntries((await stored()).map(t => [t.id, t]));
   assert.ok(!tasks['t-work'].deletedAt && tasks['t-home'].deletedAt && tasks['t-study'].deletedAt);
   const backup = await page.evaluate(() => JSON.parse(localStorage.getItem('opi_local_backups_v7')).find(b => b.reason === 'Antes de la versión 7'));
@@ -70,7 +70,8 @@ test('flujo completo: crear, arrastrar a En curso, poner en espera, responder y 
   assert.deepEqual([(await stored())[0].status, (await stored())[0].waitingType], ['waiting', 'technician']);
   await page.click('.nav-item[data-route="home"]');
   assert.ok(await page.isVisible('#followUpBlock'));
-  await page.click('#followUpBlock [data-followed-up]');
+  await page.click('#followUpBlock [data-open-task]');
+  await page.click('#actionSheet [data-followed-up]');
   await page.click('[data-followed-up-save]');
   await settle(page);
   assert.equal((await stored())[0].followUpCount, 1);
@@ -145,13 +146,39 @@ test('PIN: bloquea al recargar, limita intentos y desbloquea', { concurrency: tr
 
 test('los clics delegados funcionan en todas las vistas', { concurrency: true }, async () => {
   const { page, done } = await open();
-  await page.click('[data-gap-minutes]');
-  assert.ok(await page.isVisible('#smartResults'));
-  await page.click('#closeSmartResults');
   await page.click('.nav-item[data-route="planning"]');
   await page.locator('[data-plan-date] header').first().click();
   assert.equal(await page.evaluate(() => state.route), 'calendar');
   await done();
+});
+
+test('Inicio: citas por hora, después vencidas y en curso; nada en espera; sin botones de acción', { concurrency: true }, async () => {
+  const today = new Date().toLocaleDateString('sv'), past = '2026-01-05', base = { createdAt: '2026-01-01T08:00:00.000Z', area: 'rutas' };
+  const { page, done } = await open({ tasks: [
+    { ...base, id: 'c', title: 'C sin hora', status: 'todo', scheduledDate: today },
+    { ...base, id: 'b', title: 'B 16:00', status: 'todo', scheduledDate: today, scheduledTime: '16:00' },
+    { ...base, id: 'a', title: 'A 09:00', status: 'todo', scheduledDate: today, scheduledTime: '09:00' },
+    { ...base, id: 'v', title: 'Vencida', status: 'todo', deadline: past },
+    { ...base, id: 'd', title: 'En curso', status: 'doing' },
+    { ...base, id: 'w', title: 'Espera', status: 'waiting', scheduledDate: today, waitingType: 'client', waitingSince: base.createdAt, followUpDate: past },
+    { ...base, id: 'f', title: 'Futura', status: 'todo', scheduledDate: '2099-01-01' }
+  ] });
+  assert.deepEqual(await page.locator('#homeAgenda .home-title').allTextContents(), ['A 09:00', 'B 16:00', 'Vencida', 'En curso', 'C sin hora']);
+  assert.equal(await page.locator('#homeFollowUps .home-item').count(), 1);
+  await page.click('.home-stat.alert');
+  assert.match(await page.textContent('#actionSheet'), /Vencida/);
+  await done();
+});
+
+test('iPhone instalada: el menú llega al borde inferior aunque iOS recorte la altura', { concurrency: true }, async () => {
+  const context = await browser.newContext({ viewport: { width: 393, height: 793 }, screen: { width: 393, height: 852 }, hasTouch: true, isMobile: true, serviceWorkers: 'block',
+    userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15' });
+  const page = await context.newPage();
+  await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'standalone', { get: () => true }));
+  await page.goto(url);
+  await page.waitForFunction(() => getComputedStyle(document.documentElement).getPropertyValue('--ios-gap') === '59px');
+  assert.equal(await page.evaluate(() => Math.round(document.querySelector('.side-nav').getBoundingClientRect().bottom)), 852);
+  await context.close();
 });
 
 test('móvil: sin desbordes horizontales en ninguna vista', { concurrency: true }, async () => {

@@ -111,18 +111,6 @@ function renderWaiting() {
   els.waitingList.innerHTML = groups.map(([title, rows]) => `<section class="waiting-group"><h3>${title} <em>${rows.length}</em></h3>${rows.map(renderWaitingRow).join('')}</section>`).join('')
     || '<div class="empty-state"><h3>No esperas a nadie</h3><p>Cuando una gestión dependa de otra persona, abre la tarea y márcala «En espera». Te avisaré cuando toque reclamar.</p></div>';
 }
-function renderHomeFlow() {
-  const active = activeTasks(), due = dueFollowUps();
-  const cell = (label, value, attrs, tone = '') => `<button type="button" class="flow-stat ${tone}" ${attrs}><strong>${value}</strong><span>${label}</span></button>`;
-  els.flowStrip.innerHTML = cell('Pendientes', active.filter(t => t.status === 'todo').length, 'data-go="flow"')
-    + cell('En curso', active.filter(t => t.status === 'doing').length, 'data-go="flow"')
-    + cell('En espera', active.filter(t => t.status === 'waiting').length, 'data-go="waiting"')
-    + cell('Vencidas', active.filter(isOverdueDeadline).length, 'data-go="overdue"', active.some(isOverdueDeadline) ? 'alert' : '');
-  els.followUpBlock.hidden = !due.length;
-  els.followUpBlock.innerHTML = due.length ? `<div class="follow-up-head"><h3>Toca reclamar</h3>${due.length > 3 ? `<button type="button" class="text-btn" data-go="waiting">Ver las ${due.length}</button>` : ''}</div>${due.slice(0, 3).map(renderWaitingRow).join('')}` : '';
-  els.waitingNavCount.hidden = !due.length;
-  els.waitingNavCount.textContent = due.length;
-}
 function followUpPresets() {
   const today = todayISO(), day = n => state.settings.workFreeWeekend ? addWorkdays(today, n) : addDays(today, n);
   return [[formatDate(day(1), true), day(1)], [formatDate(day(2), true), day(2)], ['En 1 semana', addDays(today, 7)]];
@@ -169,6 +157,7 @@ function saveFollowedUp(id) {
 function markAnswered(id) {
   const task = findTask(id);
   if (!task) return;
+  closeActionSheet();
   mutateWithUndo('Respuesta recibida · vuelve a hoy', () => {
     transitionTask(task, 'todo');
     task.scheduledDate = todayISO(); task.scheduledTime = '';
@@ -244,7 +233,7 @@ function passesSensitiveGuard(root, texts) {
 
 /* ---------- Órdenes ---------- */
 const FLOW_COMMANDS = {
-  'data-area-filter': el => { state.ui.areaFilter = el.dataset.areaFilter; saveUI(); renderFlow(); renderWaiting(); renderContextIsland(); },
+  'data-area-filter': el => { state.ui.areaFilter = el.dataset.areaFilter; saveUI(); renderFlow(); renderWaiting(); },
   'data-flow-mode': el => { state.ui.flowMode = el.dataset.flowMode; saveUI(); renderFlow(); },
   'data-go': el => { const to = el.dataset.go; if (to === 'overdue') openOverdueReview(); else goTo(to); },
   'data-set-status': el => setTaskStatus(el.dataset.id, el.dataset.setStatus),

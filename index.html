@@ -14,7 +14,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="format-detection" content="telephone=no" />
   <title>Organizador de trabajo</title>
-  <link rel="manifest" href="manifest.webmanifest?v=7.0.0" />
+  <link rel="manifest" href="manifest.webmanifest?v=7.1.0" />
   <link rel="icon" type="image/x-icon" href="favicon-v313.ico" sizes="any" />
   <link rel="shortcut icon" type="image/x-icon" href="favicon-v313.ico" />
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32-v313.png" />
@@ -23,9 +23,10 @@
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="icons/apple-touch-icon-v313.png" />
   <meta name="msapplication-TileColor" content="#07121f" />
   <meta name="msapplication-TileImage" content="icons/icon-512-v313.png" />
-  <meta name="msapplication-config" content="browserconfig.xml?v=7.0.0" />
-  <link rel="stylesheet" href="styles.css?v=7.0.0" />
-  <link rel="stylesheet" href="flow.css?v=7.0.0" />
+  <meta name="msapplication-config" content="browserconfig.xml?v=7.1.0" />
+  <link rel="stylesheet" href="styles.css?v=7.1.0" />
+  <link rel="stylesheet" href="flow.css?v=7.1.0" />
+  <link rel="stylesheet" href="home.css?v=7.1.0" />
 </head>
 <body>
   <!-- Sprite SVG local: iconografía consistente, sin librerías externas. -->
@@ -91,74 +92,25 @@
         <div class="top-actions">
           <button class="sync-issue-badge" id="syncIssueBadge" hidden aria-label="Problema de sincronización"><svg><use href="#i-cloud"/></svg><span>Sync</span></button>
           <button class="icon-btn keyboard-lock-btn" id="keyboardLockBtn" hidden aria-pressed="false" aria-label="Bloquear atajos de teclado" title="Bloquear atajos"><svg><use href="#i-lock"/></svg></button>
-          <button class="icon-btn" id="openWhatsNew" aria-label="Ver novedades" title="Novedades"><svg><use href="#i-history"/></svg></button>
+          <button class="icon-btn" id="openSearch" aria-label="Buscar" title="Buscar ( / )"><svg><use href="#i-search"/></svg></button>
           <button class="icon-btn" id="openSettingsTop" aria-label="Abrir ajustes" title="Ajustes"><svg><use href="#i-settings"/></svg></button>
         </div>
       </header>
 
       <section class="view active" id="homeView" aria-label="Inicio">
-        <section class="home-card" id="homeCard" data-load-level="balanced">
-          <div class="home-greeting">
-            <div>
-              <h2 id="greeting">Hola 👋</h2>
-              <p id="adaptiveLine">Solo lo que importa.</p>
-            </div>
-            <button class="quiet-icon" id="homeCalendarShortcut" aria-label="Ver calendario"><svg><use href="#i-calendar"/></svg></button>
+        <div class="home-panel">
+          <div class="home-stats" id="flowStrip" aria-label="Resumen del flujo"></div>
+          <div class="home-cols" id="homeCols">
+            <section class="home-section" aria-labelledby="homeTodayTitle">
+              <header><h2 id="homeTodayTitle">Hoy</h2><span id="homeDone"></span></header>
+              <div id="homeAgenda"></div>
+            </section>
+            <section class="home-section" id="followUpBlock" aria-labelledby="homeFollowTitle" hidden>
+              <header><h2 id="homeFollowTitle">Toca reclamar</h2></header>
+              <div id="homeFollowUps"></div>
+            </section>
           </div>
-
-          <div class="day-status-row">
-            <div class="day-status" id="dayStatus">
-              <span class="status-ring" id="capacityRing"><span class="status-emoji" id="loadEmoji">🙂</span></span>
-              <strong id="loadPercent">0%</strong>
-              <span class="status-label" id="loadStatus">Equilibrado</span>
-            </div>
-            <button class="day-profile-pill" id="dayProfileBtn" type="button" aria-label="Cambiar perfil del día"><span id="capacityContext">0 min</span><small id="dayProfileLabel">Normal</small></button>
-          </div>
-          <div class="load-track" aria-hidden="true"><span id="loadBar"></span></div>
-
-          <div class="flow-strip" id="flowStrip" aria-label="Resumen del flujo"></div>
-          <section class="follow-up-block" id="followUpBlock" hidden></section>
-
-          <div class="focus-heading">
-            <div>
-              <span class="section-kicker">Mis 3 de hoy</span>
-              <h3 id="focusHeadingText">Lo imprescindible</h3>
-            </div>
-            <div class="focus-progress" id="focusProgress" aria-label="Progreso de Mis 3 de hoy"></div>
-          </div>
-          <div class="focus-list" id="topThreeList"></div>
-
-          <div class="focus-actions">
-            <button class="start-btn" id="startNextBtn"><svg><use href="#i-play"/></svg><span>Empezar</span></button>
-            <button class="tired-btn" id="lowEnergyBtn"><span>😴</span><span>Estoy cansado/a</span></button>
-            <button class="tired-btn tight-btn" id="tightDayBtn"><span>↘</span><span>Hoy voy justo/a</span></button>
-          </div>
-
-          <button class="smart-recommendation" id="smartRecommendation" hidden></button>
-
-          <div class="miniagenda" id="miniAgenda">
-            <div class="miniagenda-icon"><svg><use href="#i-calendar"/></svg></div>
-            <div class="miniagenda-copy"><span>Próximo</span><strong id="miniAgendaText">Agenda despejada</strong></div>
-            <button class="miniagenda-open" id="miniAgendaOpen" aria-label="Abrir agenda"><svg><use href="#i-chevron-right"/></svg></button>
-          </div>
-
-          <div class="gaps-row" id="gapsRow">
-            <span class="gaps-label"><svg><use href="#i-clock"/></svg> Huecos</span>
-            <div class="gap-chips" id="gapChips"></div>
-          </div>
-
-          <p class="gesture-hint" id="gestureHint" hidden>Desliza para completar · mantén para acciones</p>
-        </section>
-
-        <section class="smart-results" id="smartResults" hidden>
-          <div class="section-header compact-header">
-            <div><span class="section-kicker">Ahora mismo</span><h2 id="smartResultsTitle">Puedes avanzar con esto</h2></div>
-            <button class="icon-btn subtle" id="closeSmartResults" aria-label="Cerrar"><svg><use href="#i-close"/></svg></button>
-          </div>
-          <div class="context-group-summary" id="contextGroupSummary" hidden></div>
-          <div id="smartTaskList" class="task-list"></div>
-          <button class="start-btn sequence-start" id="sequenceStartBtn" hidden><svg><use href="#i-play"/></svg><span>Hacer en secuencia</span></button>
-        </section>
+        </div>
       </section>
 
       <section class="view" id="tasksView" aria-label="Flujo de trabajo">
@@ -233,9 +185,6 @@
       </section>
     </main>
   </div>
-
-  <!-- Acción principal contextual + FAB, dentro de la zona natural del pulgar. -->
-  <button class="context-island" id="contextIsland"><svg><use href="#i-plus"/></svg><span>Añadir tarea</span></button>
 
   <div class="fab-wrap">
     <div class="fab-menu" id="fabMenu" hidden>
@@ -367,7 +316,7 @@
         <div class="settings-section"><span class="section-kicker">Instalación</span><h3>Úsala como una app</h3><button type="button" class="connect-btn" id="notificationsBtn"><strong>Avisos del sistema</strong><span id="notificationsStatus"></span></button><button type="button" class="connect-btn install-btn" id="installAppBtn"><strong>Instalar Organizador</strong><span id="installAppStatus">Disponible en PWA compatible</span></button></div>
         <div class="settings-section"><span class="section-kicker">Seguridad local</span><h3>Privacidad en este dispositivo</h3><div class="connect-grid"><button type="button" class="connect-btn" id="localLockBtn"><strong>Bloqueo con PIN</strong><span id="localLockStatus">Desactivado</span></button><button type="button" class="connect-btn" id="biometricSetupBtn"><strong>Biometría / dispositivo</strong><span id="biometricStatus">Configurar si está disponible</span></button></div></div>
         <div class="settings-section"><span class="section-kicker">Datos</span><h3>Copia y restauración</h3><div class="connect-grid"><button type="button" class="connect-btn" id="exportBackupBtn"><strong>Exportar copia</strong><span>JSON completo, sin cifrar.</span></button><button type="button" class="connect-btn" id="importBackupBtn"><strong>Importar copia</strong><span>Previsualizar antes de mezclar.</span></button><input type="file" id="backupFileInput" accept="application/json,.json" hidden /></div><button type="button" class="connect-btn reset-app-btn" id="resetAppBtn"><strong>Resetear aplicación</strong><span>Borrar tareas, ajustes y memoria de la app.</span></button></div>
-        <div class="settings-section app-health"><span class="section-kicker">Diagnóstico</span><h3>Estado de la aplicación</h3><div class="health-row"><span>Versión</span><strong>7.0.0 · esquema 7</strong></div><button type="button" class="connect-btn" id="copyDiagnosticsBtn"><strong>Copiar diagnóstico</strong><span>Versión, sincronización y últimos errores locales.</span></button></div><div class="sheet-actions"><button type="button" class="ghost-btn" data-close-sheet="settingsSheet">Cerrar</button><button type="submit" class="primary-btn">Guardar ajustes</button></div>
+        <div class="settings-section app-health"><span class="section-kicker">Diagnóstico</span><h3>Estado de la aplicación</h3><div class="health-row"><span>Versión</span><strong>7.1.0 · esquema 7</strong></div><button type="button" class="connect-btn" id="copyDiagnosticsBtn"><strong>Copiar diagnóstico</strong><span>Versión, sincronización y últimos errores locales.</span></button></div><div class="sheet-actions"><button type="button" class="ghost-btn" data-close-sheet="settingsSheet">Cerrar</button><button type="submit" class="primary-btn">Guardar ajustes</button></div>
       </form>
     </section>
   </div>
@@ -389,15 +338,16 @@
   <div class="undo-bar" id="undoBar" role="status" aria-live="polite" hidden><span id="undoText">Tarea completada</span><button id="undoBtn">Deshacer</button></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="config.js?v=7.0.0"></script>
-  <script src="core.js?v=7.0.0"></script>
-  <script src="platform.js?v=7.0.0"></script>
-  <script src="model.js?v=7.0.0"></script>
-  <script src="privacy.js?v=7.0.0"></script>
-  <script src="parser.js?v=7.0.0"></script>
-  <script src="sync-core.js?v=7.0.0"></script>
-  <script src="sync.js?v=7.0.0"></script>
-  <script src="flow-ui.js?v=7.0.0"></script>
-  <script src="app.js?v=7.0.0"></script>
+  <script src="config.js?v=7.1.0"></script>
+  <script src="core.js?v=7.1.0"></script>
+  <script src="platform.js?v=7.1.0"></script>
+  <script src="model.js?v=7.1.0"></script>
+  <script src="privacy.js?v=7.1.0"></script>
+  <script src="parser.js?v=7.1.0"></script>
+  <script src="sync-core.js?v=7.1.0"></script>
+  <script src="sync.js?v=7.1.0"></script>
+  <script src="flow-ui.js?v=7.1.0"></script>
+  <script src="home.js?v=7.1.0"></script>
+  <script src="app.js?v=7.1.0"></script>
 </body>
 </html>
